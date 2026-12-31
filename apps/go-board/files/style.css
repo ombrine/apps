@@ -1,0 +1,227 @@
+/* Written by Codex (AI coding agent) for Ombrine. Apache-2.0. */
+body {
+  --accent: #954324;
+  --board: #dea867;
+  --dim: #f0e2d4;
+}
+* {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+body {
+  margin: 0;
+  background: #f8f6ef;
+  color: #232c29;
+  font:
+    16px/1.45 system-ui,
+    sans-serif;
+  --muted: #646961;
+  --line: #d6d6cb;
+  --panel: #fffdfa;
+}
+main {
+  width: 94%;
+  max-width: 1070px;
+  margin: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4vw;
+  min-height: 100vh;
+  padding: 24px 0;
+}
+section {
+  width: 65%;
+  max-width: 90vh;
+}
+canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+  box-shadow: 0 12px 30px #271e101c;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+aside {
+  width: 28%;
+  min-width: 255px;
+}
+header,
+.row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+#badge {
+  width: 32px;
+  height: 32px;
+  display: block;
+  border-radius: 8px;
+  background: center/cover
+    url(data:image/png;base64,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);
+}
+h1 {
+  font:
+    bold 46px/1.2 Georgia,
+    serif;
+  margin: 0;
+  letter-spacing: -2px;
+}
+h2 {
+  font-size: 21px;
+  margin: 17px 0;
+}
+h3 {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  margin: 22px 0 7px;
+}
+#match,
+p,
+small,
+#score {
+  color: var(--muted);
+  font-size: 14px;
+}
+#match {
+  margin-top: 5px;
+}
+#score {
+  margin-top: 12px;
+}
+#note {
+  color: var(--accent);
+  font-weight: bold;
+  margin-bottom: 8px;
+}
+button,
+select {
+  font: inherit;
+  color: inherit;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 10px 6px;
+  cursor: pointer;
+  width: 100%;
+}
+button {
+  font-weight: 600;
+}
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+button:hover:enabled {
+  background: var(--dim);
+}
+.primary,
+.primary:hover:enabled {
+  background: var(--accent);
+  color: white;
+  margin-top: 10px;
+  border-color: transparent;
+}
+.primary:hover:enabled {
+  opacity: 0.88;
+}
+:focus-visible {
+  outline: 3px solid #df8622;
+  outline-offset: 3px;
+}
+#history {
+  height: 112px;
+  overflow: auto;
+  border-top: 1px solid var(--line);
+  font-variant-numeric: tabular-nums;
+}
+#history div {
+  padding: 7px;
+  display: flex;
+  gap: 10px;
+  border-bottom: 1px solid var(--line);
+}
+#history span {
+  width: 40%;
+}
+#history b {
+  width: 20%;
+  color: var(--muted);
+}
+#history div:first-child {
+  background: var(--dim);
+}
+label {
+  display: block;
+  margin-bottom: 12px;
+}
+select {
+  margin-top: 4px;
+}
+#promotion {
+  margin-bottom: 10px;
+}
+#promotion button {
+  width: 50%;
+}
+small {
+  font-size: 12px;
+}
+@media (prefers-color-scheme: dark) {
+  body {
+    background: #17201f;
+    color: #faf3e6;
+    --panel: #25312f;
+    --muted: #bdc9c4;
+    --line: #46514e;
+    --dim: #33423f;
+    --accent: #ac502e;
+  }
+  #note {
+    color: #ffd39e;
+  }
+}
+@media (max-width: 740px) {
+  main {
+    display: block;
+    max-width: 560px;
+    padding: 12px 0;
+  }
+  section,
+  aside {
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+  }
+  header {
+    float: left;
+    margin-right: 18px;
+  }
+  h1 {
+    font-size: 28px;
+    letter-spacing: -1px;
+  }
+  #badge {
+    width: 22px;
+    height: 22px;
+  }
+  aside {
+    margin-top: 15px;
+  }
+  h2 {
+    clear: both;
+    margin: 10px 0;
+  }
+  #match {
+    min-height: 35px;
+    padding-top: 6px;
+    text-align: right;
+  }
+}
+#score {
+  white-space: pre-line;
+}
