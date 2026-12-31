@@ -1,0 +1,36 @@
+{{define "head"}}<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{.Title}}{{if ne .Path "index.html"}} · Ombrine Library{{end}}</title>
+<meta name="description" content="Reviewed offline apps and games for the Ombrine browser.">
+<link rel="stylesheet" href="{{.Root}}style.css">
+<link rel="icon" href="{{.Root}}favicon.svg" type="image/svg+xml">
+<link rel="icon" href="{{.Root}}favicon-32.png" sizes="32x32" type="image/png">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site"><div class="wrap bar">
+<a class="brand" href="{{.Root}}"><picture><source srcset="{{.Root}}lockup-dark.svg" media="(prefers-color-scheme: dark)"><img src="{{.Root}}lockup.svg" alt="Ombrine" width="160" height="40"></picture><span class="libname">Library</span></a>
+<nav class="main" aria-label="Main"><ul>
+<li><a href="{{.Root}}"{{if eq .Path "index.html"}} aria-current="page"{{end}}>Apps</a></li>
+<li><a href="{{.Root}}use/"{{if eq .Path "use/index.html"}} aria-current="page"{{end}}>Using the library</a></li>
+<li><a href="https://ombrine.org/">Ombrine</a></li>
+</ul></nav>
+</div></header>
+<main id="main"><div class="wrap">
+{{end}}
+
+{{define "foot"}}</div></main>
+<footer class="site"><div class="wrap">
+<ul>
+<li><a href="https://github.com/ombrine/apps">Source and submissions</a></li>
+<li><a href="https://ombrine.org/privacy.html">Privacy</a></li>
+<li><a href="https://ombrine.org/download.html">Get Ombrine</a></li>
+</ul>
+<p>Apps are licensed under the Apache License 2.0 unless their page says otherwise. This site has no cookies, no analytics and no scripts.</p>
+</div></footer>
+</body>
+</html>
+{{end}}

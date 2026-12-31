@@ -1,0 +1,25 @@
+{{template "head" .}}
+<div class="prose">
+<h1>Using the library</h1>
+<p class="lead">Library apps need <a href="https://ombrine.org/download.html">Ombrine</a> 0.7 or later.</p>
+<h2>Add one app</h2>
+<ol>
+<li>Open the app's page and choose <strong>Download</strong>. You get a <code>.ombrine</code> package.</li>
+<li>In Ombrine, open <code>about:apps</code> and choose <strong>Import an app</strong>, then pick the package. On a computer you can also open the file from your file manager.</li>
+<li>Review the name and details, then add it. It appears in <strong>My apps</strong> and on the new-tab page.</li>
+</ol>
+<p>A package added this way says <em>Not from the Ombrine Library</em>: on its own, the browser can't tell where the file came from. Compare its SHA-256 with the one on the app's page if you want to be sure.</p>
+<h2>Browse the whole library in Ombrine</h2>
+<p>For now, Ombrine finds the library when it is started with its trust file{{if .Catalog}}, <a href="../catalog/trust.json" download="ombrine-library.json">ombrine-library.json</a>. Save it, then start Ombrine from a terminal:{{else}}, published here with the first catalogue.{{end}}</p>
+{{if .Catalog}}<pre><code>ombrine -app-catalog ombrine-library.json 'about:apps?view=discover'</code></pre>
+<p><strong>Discover</strong> lists every app; adding one from there checks it against the signed catalogue. <strong>Updates</strong> shows newer releases of apps you added. A later Ombrine release will know the library without the file.</p>{{end}}
+<h2>What library apps can do</h2>
+<ul>
+<li>They run in Ombrine, each with its own storage, separate from websites and from each other.</li>
+<li>They can't use the network, the camera, the microphone, your location, notifications or the clipboard's contents.</li>
+<li>Clearing website data leaves their data alone; removing an app asks before deleting its data.</li>
+</ul>
+<h2>Submit an app</h2>
+<p>Apps are added by pull request to <a href="https://github.com/ombrine/apps">github.com/ombrine/apps</a> and reviewed like code. See the repository's README.</p>
+</div>
+{{template "foot" .}}

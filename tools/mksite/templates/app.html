@@ -1,0 +1,25 @@
+{{template "head" .}}
+{{with .App}}
+<div class="apphead"><img class="icon" src="../../icons/{{.Slug}}.png" alt="" width="64" height="64"><div><h1>{{.Name}}</h1><p class="lead">{{.Description}}</p></div></div>
+<div class="limits">
+{{if .Published}}
+<p class="actions"><a class="button primary" href="../../catalog/{{.Published.Digest}}.ombrine" download="{{.Slug}}.ombrine">Download {{.Name}}</a><a class="button" href="../../use/">How to add it</a></p>
+{{else}}
+<p class="note">{{.Name}} is not in the signed catalogue yet.</p>
+{{end}}
+<div class="table"><table>
+<tr><th scope="row">Category</th><td>{{.CategoryLabel}}</td></tr>
+<tr><th scope="row">Kind</th><td>Offline: no network access; its data stays on your device</td></tr>
+<tr><th scope="row">Publisher</th><td>{{.Publisher}}</td></tr>
+<tr><th scope="row">Licence</th><td>Apache License 2.0</td></tr>
+<tr><th scope="row">Source</th><td><a href="{{.Source}}">{{.Files}} file{{if ne .Files 1}}s{{end}} on GitHub</a></td></tr>
+{{with .Published}}<tr><th scope="row">Release</th><td>{{.Release}}</td></tr>
+<tr><th scope="row">Size</th><td>{{$.App.Size}}</td></tr>
+<tr><th scope="row">SHA-256</th><td><code>{{.Digest}}</code></td></tr>
+<tr><th scope="row">Signing key</th><td><code>{{.SigningID}}</code></td></tr>{{end}}
+{{with $.Catalog}}<tr><th scope="row">Reviewed</th><td>Catalogue {{.Sequence}}, {{date .Issued}}</td></tr>{{end}}
+</table></div>
+<p class="small">Ombrine checks the package against the signed catalogue when you add it from the library, and accepts later updates only when they carry the same signing key and a higher release number.</p>
+</div>
+{{end}}
+{{template "foot" .}}

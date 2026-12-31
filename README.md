@@ -1,0 +1,63 @@
+# The Ombrine Library
+
+Reviewed offline apps and games for the [Ombrine](https://ombrine.org)
+browser, published at <https://apps.ombrine.org>.
+
+Library apps are offline apps: once added, they work without a
+connection, can't use the network, and keep their data on the device,
+apart from websites and from each other. See
+[Using the library](https://apps.ombrine.org/use/).
+
+## Layout
+
+- `apps/<slug>/` holds one app:
+  - `app.json`: name, release number, category (`creative`,
+    `productivity` or `games`), publisher and a one-line description;
+  - `icon.png`: a 32 x 32 pixel icon;
+  - `files/`: the app itself, starting at `files/index.html`. File names
+    use only `A-Z a-z 0-9 . _ - /`.
+- `catalog/` holds the signed catalogue (`catalog.json`,
+  `catalog.json.sig`, `trust.json`) and the packages it lists, named by
+  their SHA-256. It is served at `https://apps.ombrine.org/catalog/`.
+- `tools/mksite` builds the website from `apps/` and `catalog/`. It
+  verifies the catalogue signature first, re-encodes icons and escapes all
+  text; the site runs no scripts.
+
+## Submitting an app
+
+Open a pull request that adds `apps/<slug>/`. An app is reviewed like
+code, and must:
+
+- work offline, with no network requests and no remote scripts, styles
+  or fonts;
+- be your own work, or carry its licence and notices in `files/`;
+- be licensed under the Apache License 2.0 (or say otherwise in its
+  files), like the rest of this repository.
+
+Merging a pull request publishes its source on the website, not the app:
+an app reaches browsers only with the next signed catalogue.
+
+## Publishing a catalogue
+
+The catalogue is signed on the owner's machine with Ombrine's release
+keystore, and each app package with a key derived from the library's app
+seed. No pull request, build or account can trigger a signature. From an
+Ombrine checkout (`github.com/ombrine/ombrine`):
+
+```sh
+# once: go run ./cmd/appcatalog seed -out ombrine-app-seed.key
+scripts/release.sh sign-catalog -keystore ombrine-release.p12 \
+    -apps ../apps/apps -seed ombrine-app-seed.key \
+    -prev ../apps/catalog/catalog.json \
+    -out catalog-N -base https://apps.ombrine.org/catalog/ -sequence N
+```
+
+Leave out `-prev` the first time. Then replace the files in `catalog/`
+with those of `catalog-N` and push.
+Raise an app's `release` in `app.json` whenever its files, name or icon
+change. A catalogue is valid for 90 days: sign and push a new one, with a
+higher sequence, before it expires.
+
+## Licence
+
+Apache License 2.0; see [LICENSE](LICENSE).

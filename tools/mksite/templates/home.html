@@ -1,0 +1,19 @@
+{{template "head" .}}
+<section class="hero">
+<h1>Welcome to the Ombrine Library.</h1>
+<p class="lead">You can do anything here. Anything at all. The only limit is yourself.</p>
+<p class="lead">Everything is free. We keep our usual percentage of that.</p>
+</section>
+<div class="limits">
+<p>The library holds reviewed apps and games that run inside the <a href="https://ombrine.org/">Ombrine</a> browser. They are offline apps: once added, they work without a connection, can't send anything over the network, and keep their data on your device, apart from websites. Each one is open source, built from the code in <a href="https://github.com/ombrine/apps">github.com/ombrine/apps</a>, and listed in a catalogue signed with Ombrine's release key.</p>
+<p class="actions"><a class="button primary" href="use/">How to add apps</a><a class="button" href="https://ombrine.org/download.html">Get Ombrine</a></p>
+{{if not .Catalog}}<p class="note">The first signed catalogue is on its way: the apps below can't be downloaded yet.</p>{{end}}
+</div>
+{{range .Categories}}
+<h2 id="{{if .ID}}{{.ID}}{{else}}other{{end}}">{{.Label}}</h2>
+<ul class="cards apps">
+{{range .Apps}}<li><a href="apps/{{.Slug}}/"><img class="icon" src="icons/{{.Slug}}.png" alt="" width="48" height="48"><span class="name">{{.Name}}</span></a><span class="desc">{{.Description}}</span></li>
+{{end}}</ul>
+{{end}}
+{{if .Catalog}}<p class="small">Catalogue {{.Catalog.Sequence}}, signed {{date .Catalog.Issued}}, valid until {{date .Catalog.Expires}}.</p>{{end}}
+{{template "foot" .}}
