@@ -1,0 +1,1348 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>3615 OMBRINE · Bellune</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:radial-gradient(ellipse at 38% 20%,#2d4845,#132726 63%,#081817);font:14px Arial,sans-serif;color:#333632;padding:3vw}
+main{width:min(1020px,100%);background:linear-gradient(145deg,#eae4cf,#bfbba9);border-radius:26px;padding:24px 32px 32px;box-shadow:inset 2px 3px 2px #fff9,inset -2px -3px 3px #4338,0 8px #908b7d,0 10px #514e46,0 30px 60px #0008}
+header,footer,.status{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{margin-bottom:20px}strong{font-size:25px;letter-spacing:-1.3px;font-weight:900}strong b{color:#bd481d;font-style:italic}small,footer,.status{font: bold 11px monospace;letter-spacing:1.6px}
+.status:before{content:'';width:9px;height:9px;border-radius:100%;background:#a4f262;box-shadow:0 0 7px #94da35,inset 1px 1px 2px #fff;border:1px solid #838957}
+article{display:grid;grid-template-columns:minmax(0,2.55fr) minmax(230px,1fr);gap:28px;align-items:center}
+.frame{padding:clamp(12px,2.5vw,30px);border-radius:24px;background:linear-gradient(140deg,#2c302d,#181d1b);box-shadow:inset 0 4px 8px #000a,0 2px 2px #fff9}
+.glass{position:relative;overflow:hidden;border-radius:6% / 8%;background:radial-gradient(ellipse at 42% 35%,#102722,#02100d 87%);box-shadow:0 0 0 4px #151b18,inset 0 0 25px #000}
+.glass:after{content:'';position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(#0000 0 2px,#0002 2px 3px),linear-gradient(155deg,#dfffee0d,transparent 30%)}
+canvas{display:block;width:100%;height:auto;cursor:pointer}
+aside{min-width:0}aside>div{display:grid;gap:9px;padding:12px;background:#a5a293;border-radius:10px;box-shadow:inset 1px 2px 4px #0006}
+.numbers{grid-template-columns:repeat(3,1fr);margin:14px 0 16px}.func{grid-template-columns:repeat(2,1fr)}
+button{cursor:pointer;min-width:0;font:700 12px Arial;color:#2a322e;background:linear-gradient(#fffae9,#e4dfcd);border:0;border-radius:5px;height:42px;box-shadow:0 3px #777467,0 4px 4px #0005,inset 0 2px #fff9}
+button:hover{filter:brightness(1.09)}button:active{transform:translateY(2px);box-shadow:0 1px #555}
+.numbers button{font:700 22px monospace}
+.dark{color:#fffde8;background:linear-gradient(#495652,#313b39);box-shadow:0 3px #212523,0 4px 4px #0005,inset 0 2px #fff2}
+.orange{color:#fff9dd;background:linear-gradient(#e87236,#c94b1a);box-shadow:0 3px #963715,0 4px 4px #0005,inset 0 2px #fff4}
+footer{margin-top:22px;color:#53584f;letter-spacing:1px}footer a{color:inherit;text-underline-offset:3px}
+#entry{width:100%;margin-top:12px;padding:10px;border:1px solid #6e766a;border-radius:5px;background:#f9f4e3;font:16px monospace}
+@media(max-width:820px){body{padding:12px 10px 24px}main{max-width:620px;padding:15px;border-radius:18px}article{display:block}header{margin-bottom:12px}aside small{display:none}.frame{padding:12px;border-radius:14px}.numbers{grid-template-columns:repeat(6,1fr);margin:12px 0}.func{grid-template-columns:repeat(4,1fr)}aside>div{padding:7px;gap:6px}button{font-size:10px;height:36px}strong{font-size:22px}.status,footer{font-size:9px}footer{margin-top:14px}}
+@media(max-width:420px){button{font-size:9px;padding:0}.status{letter-spacing:.5px}main{padding:10px}.frame{padding:8px}}
+dialog{max-width:min(420px,90vw);border:0;border-radius:16px;background:#eee9d9;color:#152924;padding:24px;line-height:1.55}dialog::backdrop{background:#071d1bbb}dialog button{width:100%}dialog h2{margin-top:0}
+</style>
+<main>
+<header><strong><b>3615</b> OMBRINE</strong><span class="status">TERMINAL LOCAL</span></header>
+<article>
+<div class="frame"><div class="glass"><canvas width="960" height="700" aria-label="Terminal interactif de Bellune"></canvas></div></div>
+<aside>
+<small>CLAVIER &nbsp; / &nbsp; 9 AIDE</small>
+<div class="numbers"></div>
+<div class="func"></div>
+<input id="entry" hidden placeholder="Saisir ici…" autocomplete="off" aria-label="Texte à envoyer" maxlength="28">
+</aside>
+</article>
+<footer><span>BASIC ARCADE &nbsp; / &nbsp; C64</span><a id="source" download="3615-Ombrine.bas">SOURCE .BAS</a></footer>
+</main>
+<dialog id="guide"><h2>3615 OMBRINE</h2>
+<p>Explorez Bellune, ville fictive de 1986. Les 18 pages sont stockées dans le programme BASIC. Aucun appel ni accès Internet.</p>
+<p><b>1–6</b> Rubriques · <b>7</b> Le mur · <b>8</b> Recherche<br>
+<b>A / D</b> Page précédente ou suivante<br><b>L</b> Suivre un lien · <b>B</b> Retour · <b>0</b> Sommaire</p>
+<p>Essayez <b>8</b>, tapez <b>PHARE</b> et validez avec Envoi. Pour laisser un message, choisissez Écrire. Le mur est local et se vide au rechargement.</p>
+<form method="dialog"><button class="dark">Fermer</button></form></dialog>
+<script>
+// SPDX-License-Identifier: Apache-2.0
+var Targets = {
+  arcade: { name: 'BASIC Arcade', width: 128, height: 128 },
+  'trs80-level2': {
+    name: 'TRS-80 Level II',
+    width: 128,
+    height: 48,
+    cols: 64,
+    rows: 16,
+    help: 'SET(X,Y) lights a block. RESET(X,Y) clears it and POINT(X,Y) reads it. PRINT @ uses a position from 0 to 1023. INKEY$ polls the keyboard. RND(6) gives 1 to 6. Try IF X THEN 100 ELSE 200.',
+    limits: 'No cassette, PRINT USING, error traps or machine code.',
+    commands: { CLS: 0, SET: 2, RESET: 2 },
+    title: 'Star field',
+    code: `10 CLS
+20 FOR I=1 TO 160
+30 SET(RND(128)-1,RND(48)-1)
+40 NEXT I
+50 PRINT @ 411," STAR FIELD "
+60 END`,
+  },
+  applesoft: {
+    name: 'Applesoft BASIC',
+    width: 280,
+    height: 192,
+    cols: 40,
+    rows: 24,
+    help: 'HGR and HGR2 select high resolution. Use HCOLOR= and HPLOT X,Y TO X,Y. GR selects low resolution with COLOR= and PLOT. HOME clears text. RND(1) gives a fraction.',
+    limits: 'Approximate colours. No composite artefacts, shape tables, DOS or mixed text pages.',
+    commands: { HGR: 0, HGR2: 0, GR: 0, HOME: 0, TEXT: 0, HCOLOR: 1, COLOR: 1, PLOT: 2 },
+    title: 'String art',
+    code: `10 HGR2
+20 FOR I=0 TO 190 STEP 5
+30 HCOLOR=1+INT(I/5)-3*INT(I/15)
+40 HPLOT 0,I TO I,191
+50 HPLOT 279,191-I TO 279-I,0
+60 NEXT I`,
+  },
+  spectrum: {
+    name: 'ZX Spectrum',
+    width: 256,
+    height: 192,
+    cols: 32,
+    rows: 24,
+    help: 'Use LET to assign, GO TO and GO SUB to branch. Arrays start at 1. RND is a fraction. PLOT starts at the lower left of the 176-line graphics area. DRAW uses offsets. Try INK, PAPER, BORDER, CIRCLE, PRINT AT, PAUSE and INKEY$.',
+    limits:
+      'No attribute clash, token keyboard, slice assignment or fixed-width character arrays. BEEP needs browser audio support.',
+    commands: {
+      CLS: 0,
+      INK: 1,
+      PAPER: 1,
+      BORDER: 1,
+      BRIGHT: 1,
+      PLOT: 2,
+      DRAW: 2,
+      CIRCLE: 3,
+      BEEP: 2,
+      PAUSE: 1,
+    },
+    title: 'Orbit',
+    code: `10 PAPER 0: BORDER 1: CLS
+20 FOR i=1 TO 6
+30 INK i
+40 LET r=i*12
+50 CIRCLE 128,88,r
+60 NEXT i
+70 INK 7: PRINT AT 10,13;"ORBIT"`,
+  },
+  bbc: {
+    name: 'BBC BASIC',
+    width: 320,
+    height: 256,
+    cols: 40,
+    rows: 32,
+    help: 'Use MODE 0 to 7, GCOL 0,c, MOVE and DRAW. Graphics coordinates span 1280 × 1024. Define procedures with DEF PROCname, LOCAL and ENDPROC. REPEAT ends at UNTIL. RND(1) returns a fraction and RND(6) rolls a die.',
+    limits:
+      'Approximate palettes and modes. No teletext, assembler, files or OS calls. SOUND approximates a single tone.',
+    commands: { CLS: 0, CLG: 0, MODE: 1, GCOL: 2, COLOUR: 1, MOVE: 2, DRAW: 2, PLOT: 3, SOUND: 4 },
+    title: 'Fan',
+    code: `10 MODE 1
+20 I=0
+30 REPEAT
+40 PROCfan(I)
+50 I=I+32
+60 UNTIL I>1279
+70 END
+80 DEF PROCfan(X)
+90 LOCAL C
+100 C=1+(X DIV 32) MOD 3
+110 GCOL 0,C
+120 MOVE 640,0
+130 DRAW X,1020
+140 ENDPROC`,
+  },
+  c64: {
+    name: 'Commodore BASIC V2',
+    width: 320,
+    height: 200,
+    cols: 40,
+    rows: 25,
+    help: 'Use PRINT CHR$(147) to clear, GET K$ for a key and RND(1) for a fraction. PEEK and POKE operate on a private 64 KiB buffer. Try screen codes at 1024, colour RAM at 55296, border at 53280 and background at 53281.',
+    limits:
+      'Screen codes are approximate. No VIC-II sprites, SID, full PETSCII, ROM, SYS or disk drives.',
+    commands: { POKE: 2 },
+    title: 'Colour bars',
+    code: `10 POKE 53280,6:POKE 53281,0
+20 PRINT CHR$(147)
+30 FOR I=0 TO 799
+40 C=1+INT(I/80)
+50 POKE 55296+I,C
+60 POKE 1024+I,160
+70 NEXT I
+80 PRINT "COLOUR BARS"`,
+  },
+};
+
+// SPDX-License-Identifier: Apache-2.0
+// Portable source interpreter for the vintage targets. No host code evaluation.
+var Classic = (function () {
+  'use strict';
+  const has = (obj, k) => Object.prototype.hasOwnProperty.call(obj, k);
+  function fail(message) {
+    throw Error(message);
+  }
+  function dialect(id) {
+    if (!has(Targets, id) || id === 'arcade') fail('Unknown vintage target');
+    return {
+      spec: Targets[id],
+      zx: id === 'spectrum',
+      bbc: id === 'bbc',
+      trs: id === 'trs80-level2',
+      apple: id === 'applesoft',
+      cbm: id === 'c64',
+    };
+  }
+  // Microsoft listings often omit spaces. Match reserved words only outside strings.
+  const compact =
+    /^(GOSUB|GOTO|RETURN|RESTORE|PRINT|INPUT|THEN|ELSE|FOR|NEXT|STEP|LET|IF|TO|DIM|READ|REM|ON|AND|OR|NOT|POKE|HPLOT|HCOLOR|COLOR|SET|RESET|END|GET)(?=[A-Z0-9_])/i;
+  function tokens(line, ms) {
+    let a = [],
+      s = line.trim();
+    while (s) {
+      if (a.length >= 240) fail('Line too complex');
+      if (ms) {
+        const keyword = compact.exec(s);
+        if (keyword) {
+          if (keyword[1].toUpperCase() === 'REM') break;
+          a.push(keyword[1].toUpperCase());
+          s = s.slice(keyword[1].length).trimStart();
+          continue;
+        }
+      }
+      const m =
+        /^(?:"((?:""|[^"])*)"|(\d+\.?\d*|\.\d+)([Ee][+-]?\d+)?|([A-Za-z_]\w*[$%]?)|(<>|<=|>=|[?@;:+*\/^(),=<>-]))/.exec(
+          s,
+        );
+      if (!m) {
+        if (s[0] === "'") break;
+        fail('Unexpected character ' + s[0]);
+      }
+      s = s.slice(m[0].length).trimStart();
+      if (m[1] !== undefined) a.push({ value: m[1].replace(/""/g, '"') });
+      else if (m[2]) a.push({ value: Number(m[0]) });
+      else {
+        let k = (m[4] || m[5]).toUpperCase();
+        if (
+          ms &&
+          m[4] &&
+          ![
+            'FOR',
+            'GOTO',
+            'GOSUB',
+            'RESTORE',
+            'RETURN',
+            'POINT',
+            'COLOR',
+            'HCOLOR',
+            'INKEY$',
+            'LEFT$',
+            'RIGHT$',
+          ].includes(k)
+        ) {
+          const split = k.slice(1).search(/THEN|GOTO|GOSUB|ELSE|AND|OR|TO|STEP/);
+          if (split >= 0) {
+            s = k.slice(split + 1) + s;
+            k = k.slice(0, split + 1);
+          }
+        }
+        if (k === 'REM') break;
+        a.push(k === '?' ? 'PRINT' : k);
+      }
+    }
+    return a;
+  }
+  const priority = {
+    OR: 1,
+    AND: 2,
+    '=': 3,
+    '<>': 3,
+    '<': 3,
+    '>': 3,
+    '<=': 3,
+    '>=': 3,
+    '+': 4,
+    '-': 4,
+    '*': 5,
+    '/': 5,
+    MOD: 5,
+    DIV: 5,
+    '^': 7,
+  };
+  const common =
+    'ABS INT SGN SIN COS TAN ATN SQR LOG EXP LEN VAL STR$ ASC CHR$ LEFT$ RIGHT$ MID$ RND'.split(
+      ' ',
+    );
+  function numberedLine(s) {
+    return /^(\d+)\s*(.*)$/.exec(s.trim());
+  }
+  function compile(source, id) {
+    const { spec, zx, bbc, trs, apple, cbm } = dialect(id);
+    if (source.length > 24000) fail('Program exceeds 24000 characters');
+    const lines = source.replace(/\r/g, '').split('\n');
+    if (lines.length > 650) fail('Too many lines');
+    const rows = [],
+      labels = Object.create(null),
+      procs = Object.create(null),
+      data = [],
+      listed = [];
+    let numbered = false,
+      plain = false;
+    lines.forEach((s, i) => {
+      s = s.trim();
+      if (!s) return;
+      if (s.length > 512) fail('Line ' + (i + 1) + ' too long');
+      const m = numberedLine(s);
+      if (m) numbered = true;
+      else if (!/^('|REM\b)/i.test(s)) plain = true;
+      if (!m && /^('|REM\b)/i.test(s)) return;
+      listed.push({ no: m ? Number(m[1]) : i + 1, s: m ? m[2] : s });
+    });
+    if (numbered && plain) fail('Do not mix numbered and unnumbered lines');
+    if (numbered) listed.sort((a, b) => a.no - b.no);
+    const functions = common.slice();
+    if (trs || zx || bbc) functions.push('POINT', 'INKEY$');
+    if (cbm) functions.push('PEEK');
+
+    if (zx) functions.push('CODE', 'ASN', 'ACS', 'LN');
+    if (bbc) functions.push('LN');
+    function line({ no, s }) {
+      if (no > 99999 || has(labels, no)) fail('Invalid or duplicate line');
+      if (numbered) labels[no] = rows.length;
+      const t = tokens(s, trs || apple || cbm);
+      let i = 0;
+      const peek = () => t[i],
+        take = (k) => (peek() === k ? (i++, true) : false);
+      function need(k) {
+        if (!take(k)) fail('Expected ' + k);
+      }
+      function ident() {
+        const k = t[i++];
+        if (typeof k !== 'string' || !/^[A-Z_]/.test(k)) fail('Expected a name');
+        return k;
+      }
+      function functionName() {
+        if (take('FN')) return 'FN' + ident();
+        const f = ident();
+        if (!/^FN.+/.test(f)) fail('Expected FN');
+        return f;
+      }
+      function name() {
+        const k = ident();
+        if ((cbm || apple || trs) && k.replace(/[$%]$/, '').length > 2)
+          return k.slice(0, 2) + (k.match(/[$%]$/) || [''])[0];
+        return k;
+      }
+      function list(fn) {
+        const values = [fn()];
+        while (take(',')) values.push(fn());
+        return values;
+      }
+      function args() {
+        need('(');
+        const a = list(() => expr());
+        need(')');
+        return a;
+      }
+      function ref() {
+        const k = name();
+        return [k, peek() === '(' ? args() : null];
+      }
+      function expr(p = 1) {
+        let e,
+          k = peek();
+        if (take('-')) e = ['neg', expr(6)];
+        else if (take('+')) e = expr(6);
+        else if (take('NOT')) e = ['not', expr(3)];
+        else if (take('(')) {
+          e = expr();
+          need(')');
+        } else if (k && typeof k === 'object') {
+          i++;
+          e = ['lit', k.value];
+        } else if ((bbc || zx) && take('PI')) e = ['lit', Math.PI];
+        else if (bbc && (k === 'TRUE' || k === 'FALSE')) {
+          i++;
+          e = ['lit', k === 'TRUE' ? -1 : 0];
+        } else if (typeof k === 'string' && k.startsWith('FN') && !trs) {
+          const fn = functionName();
+          e = ['user', fn, peek() === '(' ? args() : []];
+        } else if (functions.includes(k)) {
+          i++;
+          let a = [];
+          if (peek() === '(') a = args();
+          else if (k !== 'INKEY$' && !(k === 'RND' && (zx || bbc)) && (zx || bbc)) a = [expr(6)];
+          const n =
+            k === 'MID$'
+              ? [2, 3]
+              : ['LEFT$', 'RIGHT$', 'POINT'].includes(k)
+                ? [2]
+                : k === 'RND' && zx
+                  ? [0]
+                  : k === 'RND' && bbc
+                    ? [0, 1]
+                    : k === 'INKEY$'
+                      ? [0, 1]
+                      : [1];
+          if (!n.includes(a.length)) fail('Wrong argument count for ' + k);
+          e = ['fn', k, a];
+        } else if (zx && typeof k === 'string' && k.endsWith('$') && t[i + 1] === '(') {
+          const n = name();
+          need('(');
+          const first = peek() === 'TO' ? ['lit', 1] : expr();
+          if (take('TO')) {
+            const last = peek() === ')' ? null : expr();
+            need(')');
+            e = ['slice', n, [first, last]];
+          } else {
+            const idx = [first];
+            while (take(',')) idx.push(expr());
+            need(')');
+            e = ['var', [n, idx]];
+          }
+        } else e = ['var', ref()];
+        while (has(priority, peek()) && priority[peek()] >= p) {
+          const op = t[i++];
+          if (!bbc && (op === 'MOD' || op === 'DIV')) fail(op + ' needs BBC BASIC');
+          e = [op, e, expr(priority[op] + (op === '^' ? 0 : 1))];
+        }
+        return e;
+      }
+      function emit(op, ...a) {
+        const row = { no, op, a };
+        rows.push(row);
+        return row;
+      }
+      const end = () => i >= t.length || peek() === ':' || peek() === 'ELSE';
+      function branch() {
+        if (peek() && typeof peek().value === 'number') {
+          emit('GOTO', expr());
+          if (take(':')) sequence();
+        } else sequence();
+      }
+      function statement() {
+        const k = peek();
+        if (take('IF')) {
+          const test = expr();
+          if (peek() !== 'GOTO') need('THEN');
+          const cond = emit('IF', test);
+          branch();
+          if ((trs || bbc) && take('ELSE')) {
+            const jump = emit('JUMP');
+            cond.to = rows.length;
+            branch();
+            jump.to = rows.length;
+          } else cond.to = rows.length;
+          return;
+        }
+        if (take('PRINT')) {
+          let pos = null;
+          if (trs && take('@')) {
+            pos = [expr()];
+            need(',');
+          }
+          let parts = [];
+          while (!end()) {
+            if (zx && take('AT')) {
+              if (parts.length || pos) emit('PRINT', parts.concat(';'), pos);
+              parts = [];
+              const y = expr();
+              need(',');
+              pos = [y, expr()];
+              take(';');
+            } else if ((trs || apple || cbm) && take('TAB')) {
+              need('(');
+              parts.push(['tab', expr()]);
+              need(')');
+            } else if (take(';')) parts.push(';');
+            else if (take(',')) parts.push(',');
+            else parts.push(expr());
+          }
+          emit('PRINT', parts, pos);
+          return;
+        }
+        if (take('GO')) {
+          if (take('TO')) emit('GOTO', expr());
+          else {
+            need('SUB');
+            emit('GOSUB', expr());
+          }
+          return;
+        }
+        if (take('GOTO') || take('GOSUB')) {
+          emit(k, expr());
+          return;
+        }
+        if (take('ON')) {
+          const test = expr(),
+            op = ident();
+          if (op !== 'GOTO' && op !== 'GOSUB') fail('Expected GOTO or GOSUB');
+          emit(
+            'ON',
+            test,
+            op,
+            list(() => expr()),
+          );
+          return;
+        }
+        if (take('RETURN') || take('END') || take('STOP')) {
+          emit(k);
+          return;
+        }
+        if (take('FOR')) {
+          const key = name();
+          need('=');
+          const start = expr();
+          need('TO');
+          const last = expr();
+          emit('FOR', key, start, last, take('STEP') ? expr() : ['lit', 1]);
+          return;
+        }
+        if (take('NEXT')) {
+          if (end()) emit('NEXT');
+          else list(name).forEach((n) => emit('NEXT', n));
+          return;
+        }
+        if (take('DIM') || take('READ')) {
+          list(ref).forEach((r) => {
+            if (k === 'DIM' && !r[1]) fail('DIM needs bounds');
+            emit(k, r);
+          });
+          return;
+        }
+        if (take('DATA')) {
+          do {
+            const sign = take('-') ? -1 : 1,
+              v = t[i++];
+            if (!v) fail('Expected data');
+            data.push({
+              no,
+              value:
+                typeof v === 'string' ? v : typeof v.value === 'number' ? sign * v.value : v.value,
+            });
+          } while (take(','));
+          emit('NOP');
+          return;
+        }
+        if (take('RESTORE')) {
+          emit(k, end() ? null : expr());
+          return;
+        }
+        if (take('INPUT')) {
+          let prompt = '';
+          if (peek() && typeof peek().value === 'string') {
+            prompt = t[i++].value;
+            if (!take(';')) need(',');
+          }
+          list(ref).forEach((r) => {
+            emit('INPUT', r, prompt);
+            prompt = '';
+          });
+          return;
+        }
+        if ((cbm || apple) && take('GET')) {
+          emit('GET', ref());
+          return;
+        }
+        if (!trs && k === 'DEF' && /^FN/.test(t[i + 1])) {
+          i++;
+          const fn = functionName();
+          let params = [];
+          if (take('(')) {
+            params = list(name);
+            need(')');
+          }
+          need('=');
+          emit('FUNCTION', fn, params, expr());
+          return;
+        }
+        if (bbc) {
+          if (take('REPEAT') || take('ENDPROC')) {
+            emit(k);
+            return;
+          }
+          if (take('UNTIL')) {
+            emit(k, expr());
+            return;
+          }
+          if (take('LOCAL')) {
+            emit(k, list(name));
+            return;
+          }
+          if (take('DEF')) {
+            const proc = ident();
+            if (!/^PROC.+/.test(proc) || has(procs, proc)) fail('Invalid procedure');
+            let params = [];
+            if (take('(')) {
+              params = list(name);
+              need(')');
+            }
+            procs[proc] = { to: rows.length + 1, params };
+            emit('DEF');
+            return;
+          }
+          if (/^PROC\w+/.test(k)) {
+            i++;
+            emit('PROC', k, peek() === '(' ? args() : []);
+            return;
+          }
+        }
+        if (trs && take('RANDOM')) {
+          emit('RANDOM');
+          return;
+        }
+        if (zx && take('RANDOMIZE')) {
+          emit('RANDOM', end() ? null : expr());
+          return;
+        }
+        if (apple && take('HPLOT')) {
+          let connect = take('TO');
+          do {
+            const x = expr();
+            need(',');
+            emit('DRAW', connect ? 'LINE' : 'PLOT', [x, expr()]);
+            connect = true;
+          } while (take('TO'));
+          return;
+        }
+        if (has(spec.commands, k)) {
+          i++;
+          const arity = spec.commands[k];
+          if (apple && (k === 'HCOLOR' || k === 'COLOR')) need('=');
+          const a = trs && arity ? args() : arity ? list(() => expr()) : [];
+          if (a.length !== arity) fail('Wrong argument count for ' + k);
+          emit('DRAW', k, a);
+          return;
+        }
+        if (!take('LET') && zx) fail('Spectrum assignments need LET');
+        const variable = ref();
+        need('=');
+        emit('LET', variable, expr());
+      }
+      function sequence() {
+        do {
+          if (!end()) statement();
+        } while (take(':'));
+      }
+      sequence();
+      if (i !== t.length) fail('Unexpected ' + (peek().value ?? peek()));
+    }
+    listed.forEach((l) => {
+      try {
+        line(l);
+      } catch (e) {
+        fail('Line ' + l.no + ': ' + e.message);
+      }
+    });
+    const stack = [];
+    rows.forEach((r, i) => {
+      if (r.op === 'FOR' || r.op === 'REPEAT') stack.push(i);
+      if (r.op === 'NEXT' || r.op === 'UNTIL') {
+        const j = stack.pop();
+        if (j === undefined || rows[j].op !== (r.op === 'NEXT' ? 'FOR' : 'REPEAT'))
+          fail('Line ' + r.no + ': unmatched ' + r.op);
+        r.from = j;
+        rows[j].to = i;
+      }
+    });
+    if (stack.length) fail('Unclosed loop at line ' + rows[stack.pop()].no);
+    const definitions = Object.create(null);
+    for (const row of rows) if (row.op === 'FUNCTION') definitions[row.a[0]] = row.a;
+    return { id, rows, labels, procs, data, definitions, game: false };
+  }
+  function machine(host, id) {
+    const { zx, bbc, trs, cbm, apple } = dialect(id),
+      base = zx ? 1 : 0,
+      yes = zx ? 1 : -1;
+    const vars = Object.create(null),
+      arrays = Object.create(null);
+    let cells = 0,
+      random = Math.random(),
+      seed = null,
+      locals = [],
+      carry = '';
+    function safe(v) {
+      if (typeof v === 'number' && !Number.isFinite(v)) fail('Number out of range');
+      if (typeof v === 'string' && v.length > 4096) fail('String too long');
+      return v;
+    }
+    function num(v) {
+      if (typeof v !== 'number') fail('Expected number');
+      return safe(v);
+    }
+    function text(v) {
+      if (typeof v !== 'string') fail('Expected text');
+      return v;
+    }
+    function empty(k) {
+      return k.endsWith('$') ? '' : 0;
+    }
+    function scope(k) {
+      for (let i = locals.length - 1; i >= 0; i--) if (has(locals[i], k)) return locals[i];
+      return vars;
+    }
+    function get(k) {
+      const s = scope(k);
+      if (zx && !has(s, k)) fail('Undefined ' + k);
+      return has(s, k) ? s[k] : empty(k);
+    }
+    function dim(k, bounds) {
+      if (has(arrays, k)) fail('Already dimensioned ' + k);
+      if (bounds.length > 4) fail('At most four dimensions');
+      let size = 1;
+      bounds.forEach((b) => {
+        if (!Number.isInteger(b) || b < base) fail('Invalid bound');
+        size *= b + 1 - base;
+        if (size + cells > 4096) fail('Array limit of 4096 cells');
+      });
+      arrays[k] = { bounds, data: new Array(size).fill(empty(k)) };
+      cells += size;
+    }
+    function offset(k, indexes) {
+      if (!has(arrays, k) && !zx && !bbc)
+        dim(
+          k,
+          indexes.map(() => 10),
+        );
+      const a = arrays[k];
+      if (!a) fail('Use DIM for ' + k);
+      if (indexes.length !== a.bounds.length) fail('Wrong dimensions for ' + k);
+      return indexes.reduce((pos, n, i) => {
+        n = Math.trunc(num(n));
+        if (n < base || n > a.bounds[i]) fail('Index out of bounds for ' + k);
+        return pos * (a.bounds[i] + 1 - base) + n - base;
+      }, 0);
+    }
+    function put(k, v, indexes) {
+      v = k.endsWith('$') ? safe(text(v)) : k.endsWith('%') ? Math.trunc(num(v)) : num(v);
+      if (indexes) {
+        const pos = offset(k, indexes);
+        arrays[k].data[pos] = v;
+      } else scope(k)[k] = v;
+    }
+    function rnd(n) {
+      if (trs && n > 0) return 1 + Math.floor(Math.random() * Math.trunc(n));
+      if ((apple || cbm || bbc) && n === 0) return random;
+      if (n < 0) seed = Math.trunc(-n) >>> 0;
+      random =
+        seed === null
+          ? Math.random()
+          : (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
+      if (bbc && n > 1) return 1 + Math.floor(random * Math.trunc(n));
+      if (bbc && n === undefined) return (random * 4294967296) | 0;
+      return random;
+    }
+    function call(k, [x, y, z]) {
+      switch (k) {
+        case 'RND':
+          return rnd(x === undefined ? undefined : num(x));
+        case 'INKEY$':
+          return host.key() || '';
+        case 'POINT':
+          return host.point(num(x), num(y));
+        case 'PEEK':
+          return host.peek(num(x));
+
+        case 'LEN':
+          return text(x).length;
+        case 'STR$':
+          return (!zx && !bbc && num(x) >= 0 ? ' ' : '') + String(num(x));
+        case 'VAL':
+          return parseFloat(text(x)) || 0;
+        case 'ASC':
+        case 'CODE':
+          return text(x).charCodeAt(0) || 0;
+        case 'CHR$':
+          return String.fromCharCode(num(x) & 255);
+        case 'LEFT$':
+          return text(x).slice(0, Math.max(0, num(y)));
+        case 'RIGHT$':
+          return text(x).slice(Math.max(0, x.length - Math.max(0, num(y))));
+        case 'MID$':
+          return text(x).substr(Math.max(0, num(y) - 1), z === undefined ? x.length : num(z));
+      }
+      const math = {
+        INT: Math.floor,
+        ABS: Math.abs,
+        SGN: Math.sign,
+        SQR: Math.sqrt,
+        COS: Math.cos,
+        SIN: Math.sin,
+        TAN: Math.tan,
+        ATN: Math.atan,
+        ASN: Math.asin,
+        ACS: Math.acos,
+        LOG: bbc ? Math.log10 : Math.log,
+        LN: Math.log,
+        EXP: Math.exp,
+      };
+      return math[k](num(x));
+    }
+    let definitions, work;
+    function ev(e) {
+      if (--work < 0) fail('Expression budget exceeded');
+      return safe(evaluate(e));
+    }
+    function evaluate([k, x, y]) {
+      if (k === 'lit') return x;
+      if (k === 'slice')
+        return text(get(x)).slice(num(ev(y[0])) - 1, y[1] ? num(ev(y[1])) : undefined);
+      if (k === 'user') {
+        const def = definitions[x];
+        if (!def || def[1].length !== y.length) fail('Check function ' + x);
+        if (locals.length >= 64) fail('Call stack full');
+        const values = y.map(ev),
+          frame = Object.create(null);
+        locals.push(frame);
+        try {
+          def[1].forEach((key, i) => {
+            frame[key] = empty(key);
+            put(key, values[i]);
+          });
+          return ev(def[2]);
+        } finally {
+          locals.pop();
+        }
+      }
+      if (k === 'var') {
+        const [name, idx] = x;
+        if (!idx) return get(name);
+        if (zx && name.endsWith('$') && !has(arrays, name) && idx.length === 1)
+          return text(get(name)).charAt(num(ev(idx[0])) - 1);
+        const pos = offset(name, idx.map(ev));
+        return arrays[name].data[pos];
+      }
+      if (k === 'fn') return call(x, y.map(ev));
+      const a = ev(x);
+      if (k === 'neg') return -num(a);
+      if (k === 'not') return zx ? +!a : ~num(a);
+      const b = ev(y);
+      if (k === 'AND') {
+        if (!zx) return num(a) & num(b);
+        return num(b) ? a : typeof a === 'string' ? '' : 0;
+      }
+      if (k === 'OR') return zx ? (b ? 1 : a) : num(a) | num(b);
+      if (typeof a !== typeof b) fail('Type mismatch');
+      switch (k) {
+        case '=':
+          return a === b ? yes : 0;
+        case '<>':
+          return a !== b ? yes : 0;
+        case '<':
+          return a < b ? yes : 0;
+        case '>':
+          return a > b ? yes : 0;
+        case '<=':
+          return a <= b ? yes : 0;
+        case '>=':
+          return a >= b ? yes : 0;
+        case '+':
+          return a + b;
+      }
+      num(a);
+      num(b);
+      if (!b && ['DIV', 'MOD', '/'].includes(k)) fail('Division by zero');
+      switch (k) {
+        case '-':
+          return a - b;
+        case '*':
+          return a * b;
+        case '/':
+          return a / b;
+        case '^':
+          return Math.pow(a, b);
+        case 'DIV':
+          return Math.trunc(a / b);
+        case 'MOD':
+          return a % b;
+      }
+      fail('Unknown operator');
+    }
+    function ref([k, idx]) {
+      return [k, idx && idx.map(ev)];
+    }
+    function input(k, s, indexes) {
+      if (!k.endsWith('$')) {
+        if (!s.trim() || !Number.isFinite(Number(s))) fail('Enter a number');
+        s = Number(s);
+      }
+      put(k, s, indexes);
+    }
+    function exec(p, section, budget, state) {
+      if (p.id !== id || section !== 'MAIN') fail('Wrong target');
+      const { rows, labels, data, procs } = p;
+      const st = state || { pc: 0, loops: [], calls: [], cursor: 0, frames: [] };
+      locals = st.frames;
+      definitions = p.definitions;
+      delete st.input;
+      delete st.indexes;
+      delete st.delay;
+      function enter(kind, to) {
+        if (st.calls.length >= 64) fail('Call stack full');
+        st.calls.push({ kind, pc: st.pc, loops: st.loops });
+        st.loops = [];
+        st.pc = to;
+      }
+      function jump(op, n) {
+        if (!has(labels, n)) fail('Unknown line ' + n);
+        if (op === 'GOSUB') enter(op, labels[n]);
+        else {
+          st.pc = labels[n];
+          st.loops = st.loops.filter((f) => st.pc > f.at && st.pc <= f.end);
+        }
+      }
+      const deadline = Date.now() + 12;
+      while (st.pc < rows.length) {
+        if (--budget < 0 || (budget % 32 === 0 && Date.now() >= deadline)) return st;
+        const at = st.pc++,
+          row = rows[at],
+          [x, y, z, w] = row.a;
+        try {
+          work = 4096;
+          switch (row.op) {
+            case 'END':
+            case 'STOP':
+              return { done: true };
+            case 'IF':
+              if (!ev(x)) st.pc = row.to;
+              break;
+            case 'JUMP':
+              st.pc = row.to;
+              break;
+            case 'GOTO':
+            case 'GOSUB':
+              jump(row.op, ev(x));
+              break;
+            case 'ON': {
+              const j = Math.trunc(ev(x)) - 1;
+              if (j >= 0 && j < z.length) jump(y, ev(z[j]));
+              break;
+            }
+            case 'RANDOM':
+              seed = x ? Math.trunc(ev(x)) >>> 0 : null;
+              break;
+            case 'DEF':
+              fail('Procedure reached without a call');
+            case 'PROC': {
+              const def = procs[x];
+              if (!def || def.params.length !== y.length) fail('Check procedure ' + x);
+              const values = y.map(ev);
+              enter('PROC', def.to);
+              const frame = Object.create(null);
+              locals.push(frame);
+              def.params.forEach((key, i) => {
+                frame[key] = empty(key);
+                put(key, values[i]);
+              });
+              break;
+            }
+            case 'LOCAL': {
+              if (!locals.length) fail('LOCAL outside procedure');
+              x.forEach((k) => (locals[locals.length - 1][k] = empty(k)));
+              break;
+            }
+            case 'RETURN':
+            case 'ENDPROC': {
+              const call = st.calls.pop();
+              if (!call || call.kind !== (row.op === 'RETURN' ? 'GOSUB' : 'PROC'))
+                fail('Unmatched ' + row.op);
+              if (call.kind === 'PROC') locals.pop();
+              st.loops = call.loops;
+              st.pc = call.pc;
+              break;
+            }
+            case 'REPEAT':
+              break;
+            case 'UNTIL':
+              if (!ev(x)) st.pc = row.from + 1;
+              break;
+            case 'FOR': {
+              const start = num(ev(y)),
+                last = num(ev(z)),
+                step = num(ev(w));
+              put(x, start);
+              if (!step) fail('Zero STEP');
+              if (st.loops.length >= 128) fail('Loop stack full');
+              if (!cbm && (start - last) * step > 0) st.pc = row.to + 1;
+              else st.loops.push({ at, end: row.to, key: x, last, step });
+              break;
+            }
+            case 'NEXT': {
+              const f = st.loops[st.loops.length - 1];
+              if (!f || f.at !== row.from || (x && x !== f.key)) fail('Unmatched NEXT');
+              const val = get(f.key) + f.step;
+              put(f.key, val);
+              if ((val - f.last) * f.step <= 0) st.pc = f.at + 1;
+              else st.loops.pop();
+              break;
+            }
+            case 'DIM':
+              dim(...ref(x));
+              break;
+            case 'RESTORE': {
+              const n = x ? ev(x) : 0;
+              st.cursor = data.findIndex((d) => d.no >= n);
+              if (st.cursor < 0) st.cursor = data.length;
+              break;
+            }
+            case 'LET':
+            case 'INPUT':
+            case 'GET':
+            case 'READ': {
+              const [k, indexes] = ref(x);
+              if (row.op === 'INPUT') {
+                if (indexes) offset(k, indexes);
+                if (y) host.print(y);
+                st.input = k;
+                st.indexes = indexes;
+                return st;
+              }
+              if (row.op === 'READ' && st.cursor >= data.length) fail('Out of DATA');
+              put(
+                k,
+                row.op === 'READ' ? data[st.cursor++].value : row.op === 'GET' ? host.key() : ev(y),
+                indexes,
+              );
+              break;
+            }
+            case 'PRINT': {
+              const newline = ![';', ','].includes(x[x.length - 1]);
+              const pos = y && y.map(ev);
+              let str = '';
+              for (const part of x) {
+                if (part === ';') continue;
+                if (part === ',') str += '    ';
+                else if (part[0] === 'tab') {
+                  const n = Math.trunc(num(ev(part[1])));
+                  if (n < 0 || n > 255) fail('Invalid TAB column');
+                  const cols = Targets[id].cols;
+                  const start = pos ? pos[0] : host.column ? host.column() : carry.length;
+                  const column = (start + str.length) % cols;
+                  // Applesoft counts from 1. TRS-80 wraps the requested column.
+                  const goal = apple ? n - 1 : trs ? n % cols : n;
+                  str += ' '.repeat(Math.max(0, goal - column));
+                } else str += String(ev(part));
+              }
+              if (host.write) host.write(str, newline, pos);
+              carry = (carry + str).slice(-4096);
+              if (newline) {
+                host.print(carry);
+                carry = '';
+              }
+              break;
+            }
+            case 'DRAW': {
+              const args = y.map((v) => num(ev(v)));
+              if (x === 'PAUSE' || x === 'BEEP') {
+                if (x === 'BEEP') host.draw(x, args);
+                st.delay = Math.max(1, Math.min(60000, args[0] * (x === 'PAUSE' ? 20 : 1000)));
+                return st;
+              }
+              host.draw(x, args);
+              break;
+            }
+          }
+        } catch (e) {
+          fail('Line ' + row.no + ': ' + e.message);
+        }
+      }
+      return { done: true };
+    }
+    return { exec, get, input };
+  }
+  return { compile, machine, numberedLine };
+})();
+
+const help=document.getElementById('guide');
+const sourceText="10 REM 3615 OMBRINE / BASIC ARCADE 7\n20 REM A LOCAL VIDEOTEX SERVICE FOR C64\n30 REM PAGES 1-18 / 19 MUR / 20 SEARCH\n40 POKE 53280,0:POKE 53281,0\n50 DIM N$(8),T$(18),B$(18,6),L(18),M$(6),F(18),H(32),G$(5)\n60 FOR I=1 TO 5:READ G$(I):NEXT I\n70 FOR I=1 TO 8:READ N$(I):NEXT I\n80 FOR I=1 TO 18:READ T$(I),L(I):FOR J=1 TO 6:READ B$(I,J):NEXT J:NEXT I\n90 M$(1)=\"LILOU > QUI A VU LA COMETE ?\"\n100 M$(2)=\"NOE > RDV AU PHARE A 22H\"\n110 M$(3)=\"ADA > J'APPORTE LE TELESCOPE\"\n120 P=0:V=0:Q$=\"\":U=0\n130 REM RENDER A PAGE\n140 PRINT CHR$(147);\n150 X=1:Y=0:C=3:Z$=\"3615\":GOSUB 8000\n160 X=7:C=1:Z$=\"OMBRINE\":GOSUB 8000\n170 X=25:C=13:Z$=\"* HORS LIGNE\":GOSUB 8000\n180 Y=1:GOSUB 8100\n190 Y=22:GOSUB 8100\n200 IF P=0 THEN 1000\n210 X=1:Y=23:C=7:Z$=\"0 SOMMAIRE    B RETOUR    8 CHERCHER\":GOSUB 8000\n220 IF P=19 THEN 3000\n230 IF P=20 THEN 4000\n240 GOTO 2000\n300 REM COMMON NAVIGATION\n310 GET K$:IF K$=\"\" THEN 310\n320 IF K$=\"0\" THEN V=0:P=0:GOTO 140\n330 IF K$=\"B\" AND V=0 THEN P=0:GOTO 140\n340 IF K$=\"B\" THEN P=H(V):V=V-1:GOTO 140\n350 IF P=20 THEN 4500\n360 IF K$=\"8\" OR K$=\"R\" THEN 5000\n370 IF K$=\"7\" THEN D=19:GOTO 600\n380 IF P=19 AND K$=\"E\" THEN 3200\n390 IF P=0 OR P=19 THEN 450\n400 IF K$=\"L\" THEN D=L(P):GOTO 600\n410 IF K$=\"D\" THEN D=P+1:IF D>18 THEN D=1\n420 IF K$=\"D\" THEN 600\n430 IF K$=\"A\" THEN D=P-1:IF D<1 THEN D=18\n440 IF K$=\"A\" THEN 600\n450 IF VAL(K$)>=1 AND VAL(K$)<=6 THEN D=VAL(K$)*3-2:GOTO 600\n460 GOTO 310\n600 REM FOLLOW A LINK / KEEP LAST 32 VISITS\n610 IF D=P THEN 140\n620 IF V<32 THEN 650\n630 FOR I=1 TO 31:H(I)=H(I+1):NEXT I\n640 V=31\n650 V=V+1:H(V)=P:P=D:GOTO 140\n1000 REM SOMMAIRE\n1010 FOR Y=3 TO 7\n1020 FOR I=1 TO LEN(G$(Y-2))\n1030 IF MID$(G$(Y-2),I,1)=\"1\" THEN W=40*Y+I+2:POKE 55296+W,13:POKE 1024+W,160\n1040 NEXT I:NEXT Y\n1050 X=2:Y=9:C=3:Z$=\"BELLUNE   /   SAMEDI 18 OCT. 1986\":GOSUB 8000\n1060 FOR I=1 TO 8\n1070 J=INT((I-1)/2):Y=12+2*J:X=1+19*(I-1-2*J)\n1080 C=7:Z$=\"[\"+MID$(STR$(I),2)+\"]\":GOSUB 8000\n1090 X=X+4:C=1:Z$=N$(I):GOSUB 8000\n1100 NEXT I\n1110 X=2:Y=20:C=3:Z$=\"VILLE FICTIVE  /  EDITION LOCALE\":GOSUB 8000\n1120 X=2:Y=23:C=7:Z$=\"VOTRE CHOIX  1-8  > _\":GOSUB 8000\n1130 GOTO 310\n2000 REM SERVICE SCREEN\n2010 S=INT((P-1)/3)+1\n2020 X=2:Y=3:C=3:Z$=N$(S):GOSUB 8000\n2030 X=32:Z$=STR$(P-3*S+3)+\"/3\":GOSUB 8000\n2040 X=2:Y=5:C=13:Z$=T$(P):GOSUB 8000\n2050 FOR J=1 TO 6\n2060 Y=6+J:C=1:IF J=1 OR J=4 THEN C=7\n2070 Z$=B$(P,J):GOSUB 8000\n2080 NEXT J\n2090 X=2:Y=15:C=3:Z$=\"LIEN VERS\":GOSUB 8000\n2100 Y=16:C=13:Z$=\"L > \"+T$(L(P)):GOSUB 8000\n2110 Y=20:C=1:Z$=\"A < PRECEDENT          SUITE > D\":GOSUB 8000\n2120 GOTO 310\n3000 X=2:Y=3:C=13:Z$=\"LE MUR DE BELLUNE\":GOSUB 8000\n3010 FOR J=1 TO 6\n3020 Y=4+2*J:C=1:IF J=1 THEN C=7\n3030 Z$=M$(J):GOSUB 8000:NEXT J\n3040 Y=18:C=13:Z$=\"E > ECRIRE UN MESSAGE\":GOSUB 8000\n3050 Y=20:C=3:Z$=\"6 MESSAGES / CETTE SESSION SEULE\":GOSUB 8000\n3060 GOTO 310\n3200 O$=\"MESSAGE  /  28 SIGNES\":MX=28:GOSUB 7000\n3210 IF A$=\"\" THEN 140\n3220 FOR I=6 TO 2 STEP -1:M$(I)=M$(I-1):NEXT I\n3230 M$(1)=\"MOI > \"+A$:GOTO 140\n4000 REM SEARCH RESULTS / SIX PER PAGE\n4010 X=2:Y=3:C=13:Z$=\"RECHERCHE > \"+Q$:GOSUB 8000\n4020 Y=5:C=3:Z$=STR$(U)+\" RESULTAT(S)\":GOSUB 8000\n4030 IF U=0 THEN Y=9:C=1:Z$=\"ESSAYEZ PHARE, PORT OU JAZZ\":GOSUB 8000:GOTO 4100\n4040 FOR I=1 TO 6\n4050 IF I+O<=U THEN Y=5+2*I:C=1:Z$=STR$(I)+\"  \"+T$(F(I+O)):GOSUB 8000\n4060 NEXT I\n4070 IF U>6 THEN Y=18:C=3:Z$=\"A < PREC.     SUITE > D\":GOSUB 8000\n4100 Y=20:C=13:Z$=\"1-6 OUVRIR    R AUTRE RECHERCHE\":GOSUB 8000\n4110 GOTO 310\n4500 IF K$=\"8\" OR K$=\"R\" THEN 5000\n4510 IF K$=\"D\" AND O+6<U THEN O=O+6:GOTO 140\n4520 IF K$=\"A\" AND O>0 THEN O=O-6:GOTO 140\n4530 I=VAL(K$)\n4540 IF I>=1 AND I<=6 AND I+O<=U THEN D=F(I+O):GOTO 600\n4550 GOTO 310\n5000 O$=\"CHERCHER  /  EX. PHARE\":MX=18:GOSUB 7000\n5010 IF A$=\"\" THEN 140\n5020 Q$=A$:U=0:O=0\n5030 FOR I=1 TO 18\n5040 Z$=N$(INT((I-1)/3)+1)+\" \"+T$(I)\n5050 FOR J=1 TO 6:Z$=Z$+\" \"+B$(I,J):NEXT J\n5060 FZ=0\n5070 FOR J=1 TO LEN(Z$)-LEN(Q$)+1\n5080 IF MID$(Z$,J,LEN(Q$))=Q$ THEN FZ=1\n5090 NEXT J\n5100 IF FZ THEN U=U+1:F(U)=I\n5110 NEXT I\n5120 D=20:GOTO 600\n7000 REM GET A LINE WITHOUT LEAVING THE SCREEN\n7010 ED=1:PRINT CHR$(147);:X=2:Y=3:C=13:Z$=O$:GOSUB 8000\n7020 Y=12:C=7:Z$=\"# ENVOI       * CORRECTION\":GOSUB 8000\n7030 Y=14:C=7:Z$=\"/ ANNULER     . ENVOI\":GOSUB 8000\n7040 A$=\"\"\n7050 Y=7:C=1:Z$=\"> \"+A$+\"_ \":GOSUB 8000\n7060 GET K$:IF K$=\"\" THEN 7060\n7070 IF K$=\"/\" THEN A$=\"\":ED=0:RETURN\n7080 IF K$=\"#\" OR K$=\".\" THEN ED=0:RETURN\n7090 IF K$=\"*\" THEN A$=LEFT$(A$,LEN(A$)-1):GOTO 7050\n7100 IF LEN(A$)>=MX OR ASC(K$)<32 OR ASC(K$)>95 THEN 7060\n7110 A$=A$+K$:GOTO 7050\n8000 REM COLOUR TEXT AT X,Y\n8010 IF Z$=\"\" THEN RETURN\n8020 W=40*Y+X\n8030 FOR II=1 TO LEN(Z$)\n8040 POKE 55296+W,C:POKE 1024+W,ASC(MID$(Z$,II,1)):W=W+1\n8050 NEXT II:RETURN\n8100 FOR II=1 TO 38:W=40*Y+II:POKE 55296+W,11:POKE 1024+W,160:NEXT II:RETURN\n9000 DATA \"0110 10001 1110 1110 111 1001 1111\"\n9010 DATA \"1001 11011 1001 1001 010 1101 1000\"\n9020 DATA \"1001 10101 1110 1110 010 1011 1110\"\n9030 DATA \"1001 10001 1001 1010 010 1001 1000\"\n9040 DATA \"0110 10001 1110 1001 111 1001 1111\"\n9050 DATA \"LE JOURNAL\",\"METEO\",\"TRANSPORTS\",\"SORTIR\",\"ANNUAIRE\",\"ANNONCES\",\"LE MUR\",\"RECHERCHE\"\n9100 DATA \"LE PHARE SE RALLUME\",10,\"19H30  /  QUAI DES BRUMES\",\"APRES TROIS HIVERS DE TRAVAUX\",\"LA LANTERNE REPREND DU SERVICE.\",\"AU PROGRAMME\",\"FANFARE, SOUPE ET VISITE DU FEU.\",\"DERNIERE MONTEE A 21H.\"\n9110 DATA \"UN INVITE DANS LE CIEL\",5,\"LA COMETE DE BELLUNE\",\"UN POINT VERT ET UNE QUEUE DE\",\"POUSSIERE AU-DESSUS DES TOITS.\",\"OBSERVATION\",\"LE CLUB D'ASTRONOMIE VOUS ATTEND\",\"AU PHARE A PARTIR DE 22H.\"\n9120 DATA \"LE VINYLE FAIT SON MARCHE\",18,\"DIMANCHE  /  HALLES\",\"LES DISQUAIRES DE LA COTE SORTENT\",\"LEURS BACS DE JAZZ ET DE ROCK.\",\"APPEL AUX DONS\",\"RADIO LUCIOLE CHERCHE UNE PLATINE\",\"POUR SON STUDIO DE NUIT.\"\n9130 DATA \"BULLETIN DU PORT\",8,\"SAMEDI  18 OCT.  /  08H00\",\"MATIN     9 C    BRUME SUR LE PORT\",\"MIDI     14 C    ECLAIRCIES\",\"CE SOIR\",\"CIEL CLAIR, 8 C. VENT DE NORD.\",\"PRENEZ UNE LAINE POUR LA FETE !\"\n9140 DATA \"LA NUIT DES ETOILES\",2,\"22H00  /  POINTE DU PHARE\",\"CIEL DEGAGE. LUNE BASSE A L'EST.\",\"REGARDEZ VERS LA GRANDE DIGUE.\",\"LE CONSEIL DU CLUB\",\"ETEIGNEZ VOTRE LAMPE DE POCHE.\",\"LAISSEZ VOS YEUX SE FAIRE AU NOIR.\"\n9150 DATA \"CARNET DES MAREES\",7,\"PORT DE BELLUNE  /  SAMEDI\",\"PLEINE MER    06H12   18H38\",\"BASSE MER     12H26   00H48\",\"LE BAC DES ILES\",\"DERNIER BATEAU A 19H10.\",\"HORAIRES FICTIFS DE DEMONSTRATION.\"\n9160 DATA \"LE BAC DES ILES\",6,\"QUAI NORD  >  ILE AUX PINS\",\"08H10    11H10    15H10    19H10\",\"TRAVERSEE EN 20 MIN. VELOS ADMIS.\",\"TARIF ALLER ET RETOUR\",\"ADULTE 12 F     ENFANT  6 F\",\"BILLETS A LA CABANE BLEUE.\"\n9170 DATA \"BUS DE NUIT\",11,\"LIGNE 3  /  GARE > PHARE\",\"GARE  20H00    HALLES 20H08\",\"PORT  20H15    PHARE  20H25\",\"RETOUR APRES LE CONCERT\",\"DEPART DU PHARE A 23H40.\",\"CORRESPONDANCE POUR LE DERNIER TER.\"\n9180 DATA \"TRAIN POUR LA COTE\",13,\"BELLUNE  >  VAL DES PINS\",\"07H15    10H40    16H10    21H30\",\"ARRET AU LAC ET AU VIEUX MOULIN.\",\"AU GUICHET\",\"CARNET DE DIX TRAJETS : 75 F\",\"OUVERT DE 06H30 A 20H00.\"\n9190 DATA \"LA FETE DES LUMIERES\",1,\"19H30  /  QUAI DES BRUMES\",\"UNE LANTERNE PAR FAMILLE !\",\"DEFILE DU PORT AU PHARE.\",\"ATELIER GRATUIT\",\"PAPIER DE SOIE ET FIL DE FER.\",\"RENDEZ-VOUS AUX HALLES A 16H.\"\n9200 DATA \"JAZZ AU LARGE\",8,\"21H00  /  CLUB DU PORT\",\"LE TRIO SILLAGE JOUE SUR LA\",\"TERRASSE FACE AUX BATEAUX.\",\"RESERVATIONS\",\"ENTREE 25 F. DEMI-TARIF ETUDIANT.\",\"DERNIER BUS POUR LA GARE A 23H40.\"\n9210 DATA \"CINEMA LE REX\",14,\"SALLE 1   17H00 ET 20H30\",\"LES LUCIOLES DE MINUIT\",\"UN POLAR AU COEUR DES MARAIS.\",\"SALLE 2   19H15\",\"LE TRAIN BLEU\",\"RENCONTRE AVEC LA REALISATRICE.\"\n9220 DATA \"SERVICES MUNICIPAUX\",9,\"MAIRIE  /  01 04\",\"PLACE DES HALLES, DE 9H A 17H.\",\"OBJETS TROUVES AU PREMIER ETAGE.\",\"GARE  /  01 08\",\"BUREAU DES VOYAGEURS, QUAI 2.\",\"LOCATION DE VELOS A LA JOURNEE.\"\n9230 DATA \"CULTURE ET LOISIRS\",12,\"REX  /  02 10\",\"CINEMA, 8 RUE DES ARCADES.\",\"SEANCES ET RENCONTRES LE SAMEDI.\",\"MEDITHEQUE  /  02 12\",\"PRET DE DISQUES ET DE LOGICIELS.\",\"CLUB BASIC LE MERCREDI A 14H.\"\n9240 DATA \"LES ONDES DU PORT\",3,\"RADIO LUCIOLE  /  03 15\",\"STUDIO DU PORT, ANCIEN SEMAPHORE.\",\"DEMANDES DE DISQUES APRES 22H.\",\"CLUB RADIO  /  03 17\",\"INITIATION AU MORSE LE DIMANCHE.\",\"APPORTEZ VOTRE CASQUE.\"\n9250 DATA \"TROUVE UN VELO ROUGE\",13,\"OBJETS TROUVES  /  REF 42\",\"PETIT VELO AVEC UN PANIER JAUNE\",\"LAISSE A LA GARE VENDREDI SOIR.\",\"POUR LE RETROUVER\",\"DONNEZ LA COULEUR DE LA SONNETTE\",\"AU BUREAU DE LA MAIRIE.\"\n9260 DATA \"ECHANGE DE LOGICIELS\",14,\"CLUB BASIC  /  REF 85\",\"CHERCHE PASSIONNES DE MICROS POUR\",\"ECRIRE UN JOURNAL SUR DISQUETTE.\",\"PROCHAIN ATELIER\",\"MERCREDI A 14H A LA MEDIATHEQUE.\",\"APPORTEZ UNE IDEE ET UN CRAYON !\"\n9270 DATA \"CHERCHE PLATINE\",15,\"RADIO LUCIOLE  /  REF 96\",\"NOTRE TOURNE-DISQUE A RENDU\",\"L'AME PENDANT LE DIRECT JEUDI.\",\"RECOMPENSE\",\"UNE HEURE D'ANTENNE POUR PASSER\",\"VOS DISQUES PREFERES !\"\n";
+document.querySelector('#source').href='data:text/plain;charset=utf-8,'+encodeURIComponent(sourceText);
+const screenEl=document.querySelector('canvas'),ctx=screenEl.getContext('2d'),entry=document.querySelector('#entry');
+const colors={1:'#fffae7',3:'#56e2dc',7:'#ffc36c',11:'#316158',13:'#86ff93'};
+const cells=new Uint8Array(1000),ink=new Uint8Array(1000),keys=[];
+let state,dirty=true,waiting=false,editing=false;
+const program=Classic.compile(sourceText,'c64');
+const machine=Classic.machine({
+ key(){if(!keys.length)waiting=true;return keys.shift()||''},
+ draw(op,[a,v]){
+  if(a>=1024&&a<2024)cells[a-1024]=v;
+  if(a>=55296&&a<56296)ink[a-55296]=v;
+  dirty=true;
+ },
+ write(s){if(s.includes('\x93')){cells.fill(32);dirty=true}},
+ print(){}
+},'c64');
+function paint(){
+ ctx.clearRect(0,0,960,700);
+ ctx.font='bold 30px monospace';ctx.textBaseline='middle';ctx.textAlign='center';
+ let text='';
+ for(let i=0;i<1000;i++){
+  const n=cells[i],x=i%40*23+20,y=Math.floor(i/40)*27+16;
+  text+=String.fromCharCode(n===160?32:n);if(i%40===39)text+='\n';
+  if(n<=32)continue;
+  ctx.fillStyle=ctx.shadowColor=colors[ink[i]]||'#fff';
+  ctx.shadowBlur=ink[i]===11?0:6;
+  if(n===160)ctx.fillRect(x,y+9,23,ink[i]===11?3:12);
+  else ctx.fillText(String.fromCharCode(n),x+11,y+14);
+ }
+ screenEl.setAttribute('aria-label',text.trim());
+ dirty=false;
+}
+function tick(){
+ waiting=false;
+ state=machine.exec(program,'MAIN',1800,state);
+ if(dirty)paint();
+ const edit=!!machine.get('ED');
+ if(edit!==editing){
+   editing=edit;entry.hidden=!edit;entry.value='';entry.maxLength=machine.get('MX')||28;
+   if(edit)entry.focus({preventScroll:true});
+ }
+ if(!waiting&&!state.done)requestAnimationFrame(tick);
+}
+function send(k){
+ if(!k||state.done)return;
+ keys.push(...k);if(waiting)tick();
+}
+function press(k){
+ if(k==='home'){send(editing?'/0':'0');return}
+ if(k==='find'){send(editing?'/8':'8');return}
+ if(k==='post'){send(editing?'/07E':'07E');return}
+ if(editing){
+  if(k==='#'){send(entry.value+'#');return}
+  if(k==='*'){entry.value=entry.value.slice(0,-1);entry.focus();return}
+  if(k==='/'||k==='B'){send('/');return}
+  if(/^[0-9]$/.test(k))entry.value=(entry.value+k).slice(0,entry.maxLength);
+  entry.focus();return
+ }
+ if(k==='9'){help.showModal();return}
+ if(k==='*')k='B';
+ if(k==='#')k=machine.get('P')===0?'8':'L';
+ if(k==='E'&&machine.get('P')!==19)k='07E';
+ send(k);
+}
+function button(group,key,label,style=''){
+ const el=document.createElement('button');el.textContent=label;el.className=style;
+ el.onclick=()=>press(key);document.querySelector(group).append(el);
+}
+for(const k of '123456789*0#')button('.numbers',k,k,k==='#'?'orange':'');
+for(const [k,l] of [['home','Sommaire'],['B','Retour'],['A','Précédent'],['D','Suite'],['L','Lien'],['find','Recherche'],['post','Écrire'],['#','Envoi']])button('.func',k,l,k==='#'?'orange':'dark');
+entry.oninput=()=>{entry.value=entry.value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[^ A-Z0-9!?,:;'+-]/g,'').slice(0,machine.get('MX'))};
+document.addEventListener('keydown',e=>{
+ if(help.open||e.ctrlKey||e.altKey||e.metaKey)return;
+ if(editing){
+  if(e.key==='Enter'||e.key==='#'||e.key==='.'){e.preventDefault();press('#')}
+  else if(e.key==='Escape'||e.key==='/'){e.preventDefault();press('/')}
+  else if(e.key==='*'){e.preventDefault();press('*')}
+  return;
+ }
+ if(e.key==='Enter'&&e.target.tagName==='BUTTON')return;
+ const k=({ArrowLeft:'A',ArrowRight:'D',Backspace:'B',Escape:'0',Enter:'L'})[e.key]||(e.key.length===1?e.key.toUpperCase():'');
+ if(k){e.preventDefault();press(k)}
+});
+screenEl.onclick=e=>{
+ if(editing){entry.focus();return}
+ const b=screenEl.getBoundingClientRect(),r=Math.floor(((e.clientY-b.top)*700/b.height-16)/27),p=machine.get('P'),x=(e.clientX-b.left)/b.width;
+ if(!p&&r>=11&&r<=18)press(String(1+2*Math.floor((r-11)/2)+(x>=.5?1:0)));
+ else if(r>=22&&p)press(x<.32?'0':x<.62?'B':'8');
+ else if(p===19&&r>=17&&r<=19)press('E');
+ else if(p===20&&r>=6&&r<=17)press(String(Math.floor(r/2)-2));
+ else if(p>0&&p<19&&r>=15&&r<=17)press('L');
+ else if(p===20&&r>=17&&r<=18)press(x<.5?'A':'D');
+ else if(p===20&&r>=19&&r<=21)press('8');
+ else if(p&&r>=19&&r<=21)press(x<.5?'A':'D');
+};
+tick();
+</script>
+<!--
+                                 Apache License
+                           Version 2.0, January 2004
+                        http://www.apache.org/licenses/
+
+   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
+
+   1. Definitions.
+
+      "License" shall mean the terms and conditions for use, reproduction,
+      and distribution as defined by Sections 1 through 9 of this document.
+
+      "Licensor" shall mean the copyright owner or entity authorized by
+      the copyright owner that is granting the License.
+
+      "Legal Entity" shall mean the union of the acting entity and all
+      other entities that control, are controlled by, or are under common
+      control with that entity. For the purposes of this definition,
+      "control" means (i) the power, direct or indirect, to cause the
+      direction or management of such entity, whether by contract or
+      otherwise, or (ii) ownership of fifty percent (50%) or more of the
+      outstanding shares, or (iii) beneficial ownership of such entity.
+
+      "You" (or "Your") shall mean an individual or Legal Entity
+      exercising permissions granted by this License.
+
+      "Source" form shall mean the preferred form for making modifications,
+      including but not limited to software source code, documentation
+      source, and configuration files.
+
+      "Object" form shall mean any form resulting from mechanical
+      transformation or translation of a Source form, including but
+      not limited to compiled object code, generated documentation,
+      and conversions to other media types.
+
+      "Work" shall mean the work of authorship, whether in Source or
+      Object form, made available under the License, as indicated by a
+      copyright notice that is included in or attached to the work
+      (an example is provided in the Appendix below).
+
+      "Derivative Works" shall mean any work, whether in Source or Object
+      form, that is based on (or derived from) the Work and for which the
+      editorial revisions, annotations, elaborations, or other modifications
+      represent, as a whole, an original work of authorship. For the purposes
+      of this License, Derivative Works shall not include works that remain
+      separable from, or merely link (or bind by name) to the interfaces of,
+      the Work and Derivative Works thereof.
+
+      "Contribution" shall mean any work of authorship, including
+      the original version of the Work and any modifications or additions
+      to that Work or Derivative Works thereof, that is intentionally
+      submitted to Licensor for inclusion in the Work by the copyright owner
+      or by an individual or Legal Entity authorized to submit on behalf of
+      the copyright owner. For the purposes of this definition, "submitted"
+      means any form of electronic, verbal, or written communication sent
+      to the Licensor or its representatives, including but not limited to
+      communication on electronic mailing lists, source code control systems,
+      and issue tracking systems that are managed by, or on behalf of, the
+      Licensor for the purpose of discussing and improving the Work, but
+      excluding communication that is conspicuously marked or otherwise
+      designated in writing by the copyright owner as "Not a Contribution."
+
+      "Contributor" shall mean Licensor and any individual or Legal Entity
+      on behalf of whom a Contribution has been received by Licensor and
+      subsequently incorporated within the Work.
+
+   2. Grant of Copyright License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      copyright license to reproduce, prepare Derivative Works of,
+      publicly display, publicly perform, sublicense, and distribute the
+      Work and such Derivative Works in Source or Object form.
+
+   3. Grant of Patent License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      (except as stated in this section) patent license to make, have made,
+      use, offer to sell, sell, import, and otherwise transfer the Work,
+      where such license applies only to those patent claims licensable
+      by such Contributor that are necessarily infringed by their
+      Contribution(s) alone or by combination of their Contribution(s)
+      with the Work to which such Contribution(s) was submitted. If You
+      institute patent litigation against any entity (including a
+      cross-claim or counterclaim in a lawsuit) alleging that the Work
+      or a Contribution incorporated within the Work constitutes direct
+      or contributory patent infringement, then any patent licenses
+      granted to You under this License for that Work shall terminate
+      as of the date such litigation is filed.
+
+   4. Redistribution. You may reproduce and distribute copies of the
+      Work or Derivative Works thereof in any medium, with or without
+      modifications, and in Source or Object form, provided that You
+      meet the following conditions:
+
+      (a) You must give any other recipients of the Work or
+          Derivative Works a copy of this License; and
+
+      (b) You must cause any modified files to carry prominent notices
+          stating that You changed the files; and
+
+      (c) You must retain, in the Source form of any Derivative Works
+          that You distribute, all copyright, patent, trademark, and
+          attribution notices from the Source form of the Work,
+          excluding those notices that do not pertain to any part of
+          the Derivative Works; and
+
+      (d) If the Work includes a "NOTICE" text file as part of its
+          distribution, then any Derivative Works that You distribute must
+          include a readable copy of the attribution notices contained
+          within such NOTICE file, excluding those notices that do not
+          pertain to any part of the Derivative Works, in at least one
+          of the following places: within a NOTICE text file distributed
+          as part of the Derivative Works; within the Source form or
+          documentation, if provided along with the Derivative Works; or,
+          within a display generated by the Derivative Works, if and
+          wherever such third-party notices normally appear. The contents
+          of the NOTICE file are for informational purposes only and
+          do not modify the License. You may add Your own attribution
+          notices within Derivative Works that You distribute, alongside
+          or as an addendum to the NOTICE text from the Work, provided
+          that such additional attribution notices cannot be construed
+          as modifying the License.
+
+      You may add Your own copyright statement to Your modifications and
+      may provide additional or different license terms and conditions
+      for use, reproduction, or distribution of Your modifications, or
+      for any such Derivative Works as a whole, provided Your use,
+      reproduction, and distribution of the Work otherwise complies with
+      the conditions stated in this License.
+
+   5. Submission of Contributions. Unless You explicitly state otherwise,
+      any Contribution intentionally submitted for inclusion in the Work
+      by You to the Licensor shall be under the terms and conditions of
+      this License, without any additional terms or conditions.
+      Notwithstanding the above, nothing herein shall supersede or modify
+      the terms of any separate license agreement you may have executed
+      with Licensor regarding such Contributions.
+
+   6. Trademarks. This License does not grant permission to use the trade
+      names, trademarks, service marks, or product names of the Licensor,
+      except as required for reasonable and customary use in describing the
+      origin of the Work and reproducing the content of the NOTICE file.
+
+   7. Disclaimer of Warranty. Unless required by applicable law or
+      agreed to in writing, Licensor provides the Work (and each
+      Contributor provides its Contributions) on an "AS IS" BASIS,
+      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or
+      implied, including, without limitation, any warranties or conditions
+      of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A
+      PARTICULAR PURPOSE. You are solely responsible for determining the
+      appropriateness of using or redistributing the Work and assume any
+      risks associated with Your exercise of permissions under this License.
+
+   8. Limitation of Liability. In no event and under no legal theory,
+      whether in tort (including negligence), contract, or otherwise,
+      unless required by applicable law (such as deliberate and grossly
+      negligent acts) or agreed to in writing, shall any Contributor be
+      liable to You for damages, including any direct, indirect, special,
+      incidental, or consequential damages of any character arising as a
+      result of this License or out of the use or inability to use the
+      Work (including but not limited to damages for loss of goodwill,
+      work stoppage, computer failure or malfunction, or any and all
+      other commercial damages or losses), even if such Contributor
+      has been advised of the possibility of such damages.
+
+   9. Accepting Warranty or Additional Liability. While redistributing
+      the Work or Derivative Works thereof, You may choose to offer,
+      and charge a fee for, acceptance of support, warranty, indemnity,
+      or other liability obligations and/or rights consistent with this
+      License. However, in accepting such obligations, You may act only
+      on Your own behalf and on Your sole responsibility, not on behalf
+      of any other Contributor, and only if You agree to indemnify,
+      defend, and hold each Contributor harmless for any liability
+      incurred by, or claims asserted against, such Contributor by reason
+      of your accepting any such warranty or additional liability.
+
+   END OF TERMS AND CONDITIONS
+
+   APPENDIX: How to apply the Apache License to your work.
+
+      To apply the Apache License to your work, attach the following
+      boilerplate notice, with the fields enclosed by brackets "[]"
+      replaced with your own identifying information. (Don't include
+      the brackets!)  The text should be enclosed in the appropriate
+      comment syntax for the file format. We also recommend that a
+      file or class name and description of purpose be included on the
+      same "printed page" as the copyright notice for easier
+      identification within third-party archives.
+
+   Copyright [yyyy] [name of copyright owner]
+
+   Licensed under the Apache License, Version 2.0 (the "License");
+   you may not use this file except in compliance with the License.
+   You may obtain a copy of the License at
+
+       http://www.apache.org/licenses/LICENSE-2.0
+
+   Unless required by applicable law or agreed to in writing, software
+   distributed under the License is distributed on an "AS IS" BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   See the License for the specific language governing permissions and
+   limitations under the License.
+
+-->
+</html>
