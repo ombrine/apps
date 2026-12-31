@@ -168,7 +168,7 @@ func run(root, out string, now time.Time) error {
 	if err = render("index.html", "home.html", page{Title: "The Ombrine Library", Apps: apps, Categories: cats, Catalog: cat}); err != nil {
 		return err
 	}
-	if err = render("use/index.html", "use.html", page{Title: "Using the library", Catalog: cat}); err != nil {
+	if err = render("use/index.html", "use.html", page{Title: "How to add apps", Catalog: cat}); err != nil {
 		return err
 	}
 	if err = render("404.html", "notfound.html", page{Title: "Not found"}); err != nil {

@@ -1,8 +1,5 @@
 {{template "head" .}}
-<div class="limits">
-<p class="actions"><a class="button primary" href="use/">How to add apps</a><a class="button" href="https://ombrine.org/download.html">Get Ombrine</a></p>
-{{if not .Catalog}}<p class="note">The first signed catalogue is on its way: the apps below can't be downloaded yet.</p>{{end}}
-</div>
+{{if not .Catalog}}<div class="limits"><p class="note">The first signed catalogue is on its way: the apps below can't be downloaded yet.</p></div>{{end}}
 {{range .Categories}}
 <h2 id="{{if .ID}}{{.ID}}{{else}}other{{end}}">{{.Label}}</h2>
 <ul class="cards apps">

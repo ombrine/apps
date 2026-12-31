@@ -6,7 +6,7 @@ browser, published at <https://apps.ombrine.org>.
 Library apps are offline apps: once added, they work without a
 connection, can't use the network, and keep their data on the device,
 apart from websites and from each other. See
-[Using the library](https://apps.ombrine.org/use/).
+[How to add apps](https://apps.ombrine.org/use/).
 
 ## Layout
 
