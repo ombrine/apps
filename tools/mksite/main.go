@@ -24,6 +24,7 @@ import (
 	"html/template"
 	"image"
 	"image/draw"
+	"image/jpeg"
 	"image/png"
 	"io"
 	"io/fs"
@@ -177,7 +178,7 @@ func run(root, out string, now time.Time) error {
 		if err = render("apps/"+a.Slug+"/index.html", "app.html", page{Title: a.Name, App: a, Catalog: cat}); err != nil {
 			return err
 		}
-		if err = writeIcon(filepath.Join(root, "apps", a.Slug, "icon.png"), filepath.Join(out, "icons", a.Slug+".png")); err != nil {
+		if err = writeIcon(filepath.Join(root, "apps", a.Slug), filepath.Join(out, "icons", a.Slug+".png")); err != nil {
 			return fmt.Errorf("%s: %w", a.Slug, err)
 		}
 	}
@@ -391,9 +392,32 @@ func readLimited(path string, limit int64) ([]byte, error) {
 	return io.ReadAll(io.LimitReader(f, limit))
 }
 
-// writeIcon re-encodes a 32x32 PNG icon at 64x64 (pixel doubled). The
+// writeIcon writes an app's site icon: its listing.jpg (the icon
+// Discover shows) as a PNG, or else its 32x32 icon.png at 64x64 (pixel
+// doubled). The
 // size is checked before decoding: a small file can declare a huge image.
-func writeIcon(src, dst string) error {
+func writeIcon(dir, dst string) error {
+	if raw, err := readLimited(filepath.Join(dir, "listing.jpg"), 4096); err == nil {
+		cfg, err := jpeg.DecodeConfig(bytes.NewReader(raw))
+		if err != nil {
+			return err
+		}
+		if cfg.Width != cfg.Height || cfg.Width < 32 || cfg.Width > 128 {
+			return errors.New("listing.jpg must be a square of 32 to 128 pixels")
+		}
+		img, err := jpeg.Decode(bytes.NewReader(raw))
+		if err != nil {
+			return err
+		}
+		var buf bytes.Buffer
+		if err = png.Encode(&buf, img); err != nil {
+			return err
+		}
+		return os.WriteFile(dst, buf.Bytes(), 0644)
+	} else if !errors.Is(err, fs.ErrNotExist) {
+		return err
+	}
+	src := filepath.Join(dir, "icon.png")
 	raw, err := readLimited(src, maxIconBytes)
 	if err != nil {
 		return err

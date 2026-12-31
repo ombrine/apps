@@ -11,6 +11,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"image"
+	"image/jpeg"
 	"image/png"
 	"os"
 	"path/filepath"
@@ -78,7 +79,39 @@ func TestIconBounded(t *testing.T) {
 	if err := os.WriteFile(src, buf.Bytes(), 0644); err != nil {
 		t.Fatal(err)
 	}
-	if writeIcon(src, filepath.Join(dir, "out.png")) == nil {
+	if writeIcon(dir, filepath.Join(dir, "out.png")) == nil {
 		t.Fatal("accepted a 4096x4096 icon")
+	}
+}
+
+// listing.jpg, when there is one, becomes the site icon; a bad one fails.
+func TestListingIcon(t *testing.T) {
+	dir := t.TempDir()
+	var buf bytes.Buffer
+	if err := jpeg.Encode(&buf, image.NewRGBA(image.Rect(0, 0, 80, 80)), nil); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "listing.jpg"), buf.Bytes(), 0644); err != nil {
+		t.Fatal(err)
+	}
+	out := filepath.Join(dir, "out.png")
+	if err := writeIcon(dir, out); err != nil {
+		t.Fatal(err)
+	}
+	f, _ := os.Open(out)
+	cfg, err := png.DecodeConfig(f)
+	f.Close()
+	if err != nil || cfg.Width != 80 {
+		t.Fatal("site icon not made from listing.jpg", err, cfg.Width)
+	}
+	buf.Reset()
+	if err := jpeg.Encode(&buf, image.NewRGBA(image.Rect(0, 0, 80, 40)), nil); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "listing.jpg"), buf.Bytes(), 0644); err != nil {
+		t.Fatal(err)
+	}
+	if writeIcon(dir, out) == nil {
+		t.Fatal("accepted a non-square listing.jpg")
 	}
 }

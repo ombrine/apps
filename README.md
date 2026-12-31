@@ -13,7 +13,10 @@ apart from websites and from each other. See
 - `apps/<slug>/` holds one app:
   - `app.json`: name, release number, category (`creative`,
     `productivity` or `games`), publisher and a one-line description;
-  - `icon.png`: a 32 x 32 pixel icon;
+  - `icon.png`: a 32 x 32 pixel icon, shown for the app once added;
+  - `listing.jpg` (optional): a larger square icon of 32 to 128 pixels,
+    at most 4 KiB, for the library and the website (without it,
+    `icon.png` is shown doubled);
   - `files/`: the app itself, starting at `files/index.html`. File names
     use only `A-Z a-z 0-9 . _ - /`.
 - `catalog/` holds the signed catalogue (`catalog.json`,
