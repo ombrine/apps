@@ -5,11 +5,12 @@
 {{if .Published}}
 <p class="actions"><a class="button primary" href="../../catalog/{{.Published.Digest}}.ombrine" download="{{.Slug}}.ombrine">Download {{.Name}}</a><a class="button" href="../../use/">How to add it</a></p>
 {{else}}
-<p class="note">{{.Name}} is not in the signed catalogue yet.</p>
+<p class="note">Release {{.SourceRelease}} is pending. Downloads become available when the app joins the signed catalogue.</p>
 {{end}}
 <div class="table"><table>
 <tr><th scope="row">Category</th><td>{{.CategoryLabel}}</td></tr>
-<tr><th scope="row">Kind</th><td>Offline: no network access; its data stays on your device</td></tr>
+<tr><th scope="row">Network</th><td>{{.KindLabel}}</td></tr>
+{{if .Servers}}<tr><th scope="row">Servers</th><td>{{range .Servers}}<code class="server">{{.}}</code>{{end}}</td></tr>{{end}}
 <tr><th scope="row">Publisher</th><td>{{.Publisher}}</td></tr>
 <tr><th scope="row">Licence</th><td>Apache License 2.0</td></tr>
 <tr><th scope="row">Source</th><td><a href="{{.Source}}">{{.Files}} file{{if ne .Files 1}}s{{end}} on GitHub</a></td></tr>
@@ -17,9 +18,9 @@
 <tr><th scope="row">Size</th><td>{{$.App.Size}}</td></tr>
 <tr><th scope="row">SHA-256</th><td><code>{{.Digest}}</code></td></tr>
 <tr><th scope="row">Signing key</th><td><code>{{.SigningID}}</code></td></tr>{{end}}
-{{with $.Catalog}}<tr><th scope="row">Reviewed</th><td>Catalogue {{.Sequence}}, {{date .Issued}}</td></tr>{{end}}
+{{if .Published}}{{with $.Catalog}}<tr><th scope="row">Reviewed</th><td>Catalogue {{.Sequence}}, {{date .Issued}}</td></tr>{{end}}{{end}}
 </table></div>
-<p class="small">Ombrine checks the package against the signed catalogue when you add it from the library, and accepts later updates only when they carry the same signing key and a higher release number.</p>
+{{if .Published}}<p class="small">Ombrine checks the package against the signed catalogue when you add it from the library, and accepts later updates only when they carry the same signing key and a higher release number. Changes to server permissions require a new installation.</p>{{end}}
 </div>
 {{end}}
 {{template "foot" .}}

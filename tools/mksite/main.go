@@ -30,6 +30,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strings"
 	"time"
@@ -45,23 +46,27 @@ const (
 )
 
 type appMeta struct {
-	Name        string `json:"name"`
-	Release     int    `json:"release"`
-	Category    string `json:"category"`
-	Publisher   string `json:"publisher"`
-	Description string `json:"description"`
+	Name        string   `json:"name"`
+	Release     int      `json:"release"`
+	Category    string   `json:"category"`
+	Publisher   string   `json:"publisher"`
+	Description string   `json:"description"`
+	Kind        string   `json:"kind,omitempty"`
+	Servers     []string `json:"servers,omitempty"`
 }
 
 type entry struct {
-	Slug        string `json:"slug"`
-	Category    string `json:"category"`
-	Publisher   string `json:"publisher"`
-	Description string `json:"description"`
-	Name        string `json:"name"`
-	SigningID   string `json:"signingID"`
-	Release     int    `json:"release"`
-	Size        int    `json:"size"`
-	Digest      string `json:"sha256"`
+	Slug        string   `json:"slug"`
+	Category    string   `json:"category"`
+	Publisher   string   `json:"publisher"`
+	Description string   `json:"description"`
+	Name        string   `json:"name"`
+	SigningID   string   `json:"signingID"`
+	Release     int      `json:"release"`
+	Size        int      `json:"size"`
+	Digest      string   `json:"sha256"`
+	Kind        string   `json:"kind,omitempty"`
+	Servers     []string `json:"servers,omitempty"`
 }
 
 type catalog struct {
@@ -74,7 +79,10 @@ type catalog struct {
 
 // App is what the templates see of one app.
 type App struct {
+	SourceRelease                                               int
 	Slug, Name, Description, Publisher, Category, CategoryLabel string
+	Kind, KindLabel                                             string
+	Servers                                                     []string
 	Source                                                      string
 	Files                                                       int
 	Published                                                   *entry
@@ -322,7 +330,42 @@ func readApps(dir string, cat *catalog) ([]App, error) {
 		if err = dec.Decode(&m); err != nil {
 			return nil, fmt.Errorf("%s/app.json: %w", d.Name(), err)
 		}
-		a := App{Slug: d.Name(), Name: m.Name, Description: m.Description, Publisher: m.Publisher, Category: m.Category, Source: sourceURL + d.Name() + "/files", Published: published[d.Name()]}
+		kind := m.Kind
+		if kind == "" {
+			kind = "offline"
+		}
+		if kind != "offline" && kind != "online" {
+			return nil, fmt.Errorf("%s: unknown kind %q", d.Name(), m.Kind)
+		}
+		if kind == "offline" && len(m.Servers) > 0 {
+			return nil, fmt.Errorf("%s: offline apps list no servers", d.Name())
+		}
+		if kind == "online" && (len(m.Servers) == 0 || len(m.Servers) > 8) {
+			return nil, fmt.Errorf("%s: online apps list 1 to 8 servers", d.Name())
+		}
+		// Describe the download using signed permissions. A newer source
+		// version can be awaiting review while the prior release is live.
+		e := published[d.Name()]
+		if e != nil {
+			if e.Release == m.Release && ((e.Kind == "online") != (kind == "online") || !slices.Equal(e.Servers, m.Servers)) {
+				return nil, fmt.Errorf("%s: catalogue and source permissions differ for release %d", d.Name(), e.Release)
+			}
+			kind = e.Kind
+			if kind == "" {
+				kind = "offline"
+			}
+			m.Servers = e.Servers
+			m.Name, m.Publisher, m.Description, m.Category = e.Name, e.Publisher, e.Description, e.Category
+		}
+		label := "Offline. Data stays on this device."
+		if kind == "online" {
+			label = "Online. Only the servers below can be contacted."
+		} else if kind != "offline" || len(m.Servers) != 0 {
+			return nil, fmt.Errorf("%s: inconsistent catalogue permissions", d.Name())
+		}
+		a := App{Slug: d.Name(), SourceRelease: m.Release, Name: m.Name, Description: m.Description, Publisher: m.Publisher,
+			Category: m.Category, Kind: kind, KindLabel: label, Servers: m.Servers,
+			Source: sourceURL + d.Name() + "/files", Published: e}
 		for _, c := range categories {
 			if c.ID == a.Category {
 				a.CategoryLabel = c.Label

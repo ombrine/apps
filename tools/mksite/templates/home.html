@@ -1,9 +1,10 @@
 {{template "head" .}}
 {{if not .Catalog}}<div class="limits"><p class="note">The first signed catalogue is on its way: the apps below can't be downloaded yet.</p></div>{{end}}
+<p class="library-info">Apps work offline unless marked <strong>Online</strong>. Open an app’s page to see which servers it uses.</p>
 {{range .Categories}}
 <h2 id="{{if .ID}}{{.ID}}{{else}}other{{end}}">{{.Label}}</h2>
 <ul class="cards apps">
-{{range .Apps}}<li><a href="apps/{{.Slug}}/"><img class="icon" src="icons/{{.Slug}}.png" alt="" width="48" height="48"><span class="name">{{.Name}}</span></a><span class="desc">{{.Description}}</span></li>
+{{range .Apps}}<li><a href="apps/{{.Slug}}/"><img class="icon" src="icons/{{.Slug}}.png" alt="" width="48" height="48"><span class="name">{{.Name}}{{if eq .Kind "online"}} <span class="online">Online</span>{{end}}</span></a><span class="desc">{{if not .Published}}<span class="pending">Pending</span> · {{end}}{{.Description}}</span></li>
 {{end}}</ul>
 {{end}}
 {{if .Catalog}}<p class="small">Catalogue {{.Catalog.Sequence}}, signed {{date .Catalog.Issued}}, valid until {{date .Catalog.Expires}}.</p>{{end}}

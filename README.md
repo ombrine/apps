@@ -1,11 +1,13 @@
 # The Ombrine Library
 
-Reviewed offline apps and games for the [Ombrine](https://ombrine.org)
+Reviewed apps and games for the [Ombrine](https://ombrine.org)
 browser, published at <https://apps.ombrine.org>.
 
-Library apps are offline apps: once added, they work without a
+Most library apps are offline: once added, they work without a
 connection, can't use the network, and keep their data on the device,
-apart from websites and from each other. See
+apart from websites and from each other. An online app reaches only
+the servers named in its `app.json`, which you approve when you add
+it, and remembers only its settings. See
 [How to add apps](https://apps.ombrine.org/use/).
 
 ## Layout
@@ -13,6 +15,8 @@ apart from websites and from each other. See
 - `apps/<slug>/` holds one app:
   - `app.json`: name, release number, category (`creative`,
     `productivity` or `games`), publisher and a one-line description;
+    optional `kind` (`offline` or `online`) and, for online apps,
+    `servers` (1 to 8 exact `https://` or `wss://` origins);
   - `icon.png`: a 32 x 32 pixel icon, shown for the app once added;
   - `listing.jpg` (optional): a larger square icon of 32 to 128 pixels,
     at most 4 KiB, for the library and the website (without it,
@@ -32,7 +36,8 @@ Open a pull request that adds `apps/<slug>/`. An app is reviewed like
 code, and must:
 
 - work offline, with no network requests and no remote scripts, styles
-  or fonts;
+  or fonts; or, if `"kind": "online"`, talk only to the listed servers
+  and keep only settings;
 - be your own work, or carry its licence and notices in `files/`;
 - be licensed under the Apache License 2.0 (or say otherwise in its
   files), like the rest of this repository.

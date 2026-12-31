@@ -190,3 +190,10 @@ footer.site p { margin: 0; }
 th[scope="row"] { width: 9rem; color: var(--muted); font-weight: 600; }
 .brand { display: inline-flex; align-items: center; gap: 0.6rem; text-decoration: none; }
 .libname { font-size: 1.35rem; font-weight: 600; color: var(--fg); line-height: 1; }
+.library-info { margin: 1.5rem 0 0; color: var(--muted); }
+.online { display: inline-block; vertical-align: middle; font-size: 0.75rem; background: var(--code-bg); color: var(--link); margin-left: 0.35rem; padding: 0.1rem 0.45rem; border-radius: 1rem; }
+.server { display: block; width: fit-content; margin: 0.25em 0; }
+.table td { overflow-wrap: anywhere; }
+@media (max-width: 36rem) {
+  th[scope="row"] { width: 6rem; }
+}
