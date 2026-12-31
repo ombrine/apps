@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>BASIC Arcade</title><link rel="stylesheet" href="style.css"></head>
+<body><header><div class="eyebrow">OMBRINE MICRO SYSTEMS / 01</div><h1>BASIC Arcade</h1><p>A pocket computer for making tiny games.</p><div class="targetbar"><label for="target">Target</label><select id="target"></select><label for="example">Examples</label><select id="example"></select><span id="targetInfo"></span></div></header>
+<div class="toolbar"><button id="run">▶ Run</button> <button id="stop">■ Stop</button> <button id="view" aria-pressed="false">Play view</button> <span class="shortcuts">Ctrl + Enter to run · Esc to stop</span><span id="status" role="status">Ready</span></div>
+<main><section class="machine" aria-label="Arcade display"><canvas id="screen" tabindex="0" width="128" height="128" aria-label="128 by 128 game screen"></canvas><div class="pad" id="pad"><button id="left" aria-label="Left">◀</button><button id="up" aria-label="Up">▲</button><button id="down" aria-label="Down">▼</button><button id="right" aria-label="Right">▶</button><button id="fire" aria-label="Action">A</button></div><div class="small" id="controls">ARROWS / WASD • SPACE / Z</div><p id="tip" hidden></p></section>
+<section class="desk" aria-label="Development tools"><nav aria-label="Tools"><button data-panel="code" aria-pressed="true">Code</button><button data-panel="prompt" aria-pressed="false">Prompt</button><button id="spriteTab" data-panel="sprites" aria-pressed="false">Sprites</button><button data-panel="cart" aria-pressed="false">Cartridge</button><button data-panel="manual" aria-pressed="false">Manual</button></nav>
+<section id="panel-code"><label for="source">Program listing</label><textarea id="source" wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off" rows="16"></textarea><div class="actions"><button id="save">Save locally</button><button id="classicClear">Blank listing</button></div></section>
+<section id="panel-prompt" hidden><label for="line">BASIC prompt</label><pre id="log" aria-label="Console output"></pre><form id="console"><input id="line" spellcheck="false" autocapitalize="off" autocomplete="off" maxlength="512" placeholder="PRINT 2 + 2" enterkeyhint="go"><button type="submit">Enter</button></form><p class="small">Try <code>PRINT 2+2</code>, <code>LIST</code>, or <code>10 PRINT "HELLO"</code>. Use Run again to reset variables.</p></section>
+<section id="panel-sprites" hidden><div class="actions"><label for="slot">Sprite</label><select id="slot"></select><button id="clearSprite">Clear sprite</button></div><div id="pixels" aria-label="8 by 8 sprite pixels"></div><div id="palette" aria-label="Colors"></div><p class="small">Tap a color, then tap a pixel. Color 0 is transparent in sprites.</p></section>
+<section id="panel-cart" hidden><label for="cartText">Cartridge text</label><textarea id="cartText" spellcheck="false" autocapitalize="off" rows="12" maxlength="160000" placeholder="Export the current project here, or paste a BASIC Arcade cartridge."></textarea><div class="actions"><button id="export">Show current cartridge</button><button id="select">Select text</button><button id="import">Load text</button></div><label for="agentText">Agent brief (share along with the cartridge)</label><textarea id="agentText" readonly rows="5"></textarea><button id="selectBrief">Select brief</button><p class="small">Use your browser’s copy/paste controls if available, or type edits in Code. Loading text replaces the working project but does not run it.</p></section>
+<section id="panel-manual" hidden class="manual">
+<div id="vintageManual" hidden><div class="imprint">FIELD HANDBOOK • EXPERIMENTAL</div><h2 id="machineName"></h2>
+<p id="guide"></p><pre id="sample"></pre><button id="loadSample">Load this listing</button>
+<h3>Writing programs</h3><p>Enter numbered lines in Code or type them separately in Prompt. Try LIST, RUN, STOP and NEW. Direct commands use the current variables. Separate statements with a colon. Use PRINT, INPUT, FOR / NEXT, DIM, IF THEN, GOTO, GOSUB / RETURN and DATA / READ / RESTORE. The screen shows program output. The prompt keeps a log.</p>
+<h3>Changing machines</h3><p>Switching targets keeps a temporary draft for each machine until you close this page. Save locally replaces the single saved project. Export cartridges to keep more projects. The target travels with the listing.</p>
+<h3>Compatibility</h3><p>These are experimental source interpreters. Use spaces between keywords and names. The display, keyboard, timing, random sequence and number precision may differ from original hardware. Only plain text listings are supported. Limits include 650 lines, 4096 array cells and 64 calls.</p><p id="missing"></p></div>
+<div id="arcadeManual"><div class="imprint">FIELD HANDBOOK • FIRST EDITION</div><h2>Operating your BASIC Arcade</h2><p>Power on with <b>Run</b>. Go to <b>Prompt</b> to enter a command. Try <code>PRINT 2+2</code>. The prompt uses your running program’s variables and display; a running DRAW routine can repaint over prompt graphics. Use Play view to enlarge the screen and controls. Choose Editor to return to your code without stopping the game. Run starts over. Stop leaves variables and the picture in place.</p>
+<h3>Gem Lift</h3><p>Steer the falling gems with left and right. Press A to rotate, down to fall faster or up to land immediately. A pair splits on uneven ground. Fill all six columns to clear a row for 100 points, or stack three gems of one color for 60. Each pair earns two points. Keep the two center columns open. Press A to retry.</p><button data-example="lift">Load Gem Lift</button>
+<h3>01 / The numbered machine</h3><pre>10 INPUT NAME$
+20 PRINT "HELLO, " + NAME$
+30 FOR I = 1 TO 5
+40 PRINT I, I * I
+50 NEXT I</pre><button data-example="hello">Load this listing</button><p>Type numbered lines at the prompt to insert or replace them. A bare number deletes that line. <code>LIST</code> prints the listing, <code>RUN</code> starts it, <code>NEW</code> clears code, and <code>STOP</code> stops execution. Use the Prompt to answer <code>INPUT</code>. Save locally keeps one project (code and sprites); unsaved changes can be lost when closing.</p>
+<h3>02 / Drawing on the display</h3><pre>CLS 1
+FOR I = 0 TO 110 STEP 10
+  RECT I,I,8,8,8 + I MOD 7
+NEXT I
+TEXT 4,118,"PIXELS!",7</pre><button data-example="pixels">Load this listing</button><p>Coordinates start at (0,0), top left. The screen is 128 × 128. Colors are numbered 0–15. There are eight 8 × 8 sprites (0–7).</p>
+<h3>03 / The arcade loop</h3><pre>X = 60
+SUB UPDATE
+  X = MAX(0, MIN(120, X + BTN(3) - BTN(0)))
+END SUB
+SUB DRAW
+  CLS 1
+  RECT X,60,8,8,11
+END SUB</pre><button data-example="game">Load this listing</button><p>Unnumbered code outside the routines runs once. <code>UPDATE</code> and <code>DRAW</code> run about 30 times per second while active. Buttons are 0 left, 1 up, 2 down, 3 right, 4 action. To remix Dodge, change <code>SPEED = 2</code> to <code>SPEED = 3</code>, then color sprite 0 and Run.</p>
+<h3>04 / Arrays with DIM</h3>
+<p>Use an array when one name should hold many values. <code>DIM H(5)</code> creates six numbers, from <code>H(0)</code> through <code>H(5)</code>. Gem Lift uses <code>DIM BOARD(5,11)</code> to store the gem at each column and row.</p>
+<pre>DIM TONE(3,3)
+FOR Y=0 TO 3
+  FOR X=0 TO 3
+    TONE(X,Y)=4*Y+X
+  NEXT X
+NEXT Y
+FOR Y=0 TO 3
+  FOR X=0 TO 3
+    RECT 9+28*X,9+28*Y,26,26,TONE(X,Y)
+  NEXT X
+NEXT Y</pre><button data-example="arrays">Load color grid</button>
+<p>Try changing <code>4*Y+X</code> to <code>4*X+Y</code> and run again. The colors now run down the columns.</p>
+<p>Declare each array once, on its own line, before using it. Put game declarations before SUB UPDATE. Use whole numbers from zero through each upper bound. All arrays together can hold 4096 cells. Numbers start at zero and text starts empty. For names, try <code>DIM NAME$(2)</code> followed by <code>INPUT NAME$(0)</code> and <code>PRINT NAME$(0)</code>. Stop keeps arrays available in Prompt. Run starts over.</p>
+<h3>05 / Command card</h3><dl><dt>DIM A(n) / DIM B(x,y)</dt><dd>Declare a list or grid. Use A(i) or B(i,j) to read and write a cell.</dd><dt>LET A = expr / A = expr</dt><dd>Assign a number. Names ending in $ hold text. New variables start at 0 or empty.</dd><dt>PRINT expr, expr / INPUT A</dt><dd>Print to the prompt / wait for an answer in the main program.</dd><dt>IF expr THEN statement</dt><dd>One statement only; 0 and empty text are false. No ELSE. FOR, NEXT, and INPUT cannot follow THEN.</dd><dt>FOR I = first TO last STEP delta / NEXT I</dt><dd>Inclusive loop. STEP defaults to 1.</dd><dt>GOTO n / END / REM note</dt><dd>Jump to a numbered line / halt the main program (or exit a routine early) / add a comment. An apostrophe also starts a comment.</dd><dt>CLS [c] / PSET x,y,c</dt><dd>Clear the display (default 0) / draw a pixel.</dd><dt>RECT x,y,w,h,c / SPR n,x,y</dt><dd>Draw a filled rectangle / stamp a sprite (its zero pixels are transparent).</dd><dt>TEXT x,y,s,c</dt><dd>Draw text at a top-left position.</dd><dt>ABS, INT, RND, MIN, MAX, BTN, LEN, STR</dt><dd>Functions use parentheses. INT rounds down; RND(n) returns an integer from 0 to n−1 for positive integer n. LEN and STR return the length and text form of a value.</dd><dt>+ − * / MOD / = &lt;&gt; &lt; &lt;= &gt; &gt;= / NOT AND OR</dt><dd>Arithmetic, comparison, and logic. Use + to join text. Use parentheses to group. Strings use double quotes; double a quote to include it.</dd></dl><p>One statement per line. This is its own dialect, not a clone of another BASIC. A budget stops runaway loops; the message names the line.</p>
+<h3>06 / Work with a second programmer</h3><ol><li>Save a known-good version. In Cartridge, choose <b>Show current cartridge</b>.</li><li>Give your agent the cartridge and optional brief. Ask for a small change, or ask it to explain a line without changing anything.</li><li>Paste the returned cartridge text and choose <b>Load text</b>. Review Code and Sprites, then Run. Save locally only when happy.</li></ol><p>No agent is built in. The app does not contact a server. You decide what to share.</p></div></section>
+</section></main><footer id="footer">BASIC ARCADE / OFFLINE · NO NETWORK · 128 × 128</footer>
+<script src="basic.js"></script><script src="targets.js"></script><script src="classic.js"></script><script src="display.js"></script><script src="cartridge.js"></script><script src="gem-lift.js"></script><script src="examples.js"></script><script src="arcade.js"></script></body></html>
