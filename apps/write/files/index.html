@@ -1,0 +1,162 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Write</title><style>
+*{box-sizing:border-box}body{margin:0;background:#386262;color:#14263c;font:14px Arial,sans-serif}
+main{width:948px;max-width:100%;margin:16px auto;padding:6px;border:2px outset #fff;background:#d6d9df;box-shadow:5px 5px #204548}
+header{background:#193480;color:white;padding:8px 10px;font-weight:bold;letter-spacing:1px}
+#note{float:right;font-weight:normal;font-size:13px;letter-spacing:0}
+nav{padding:5px 0;line-height:34px}button,input,textarea,select{font:14px Arial,sans-serif;color:#14263c;border:2px inset white;background:white;padding:5px 8px;max-width:100%}
+button{border:2px outset white;background:#d6d9df;cursor:pointer;touch-action:manipulation}
+button:hover{background:#ebeff7}button:active,button.on{border-style:inset;background:white;color:#163a9b}
+button:disabled{color:#727988}button:focus-visible{outline:2px solid #ee9b27}footer{margin-top:5px;padding:5px 8px;border:2px inset white;font-size:13px}
+.right{float:right}.sunken{border:2px inset white;background:white;overflow:auto}h4{background:#c0c6d0;margin:0;padding:7px;letter-spacing:1px}
+@media(max-width:700px){main{margin:0 auto;padding:3px}.right{float:none}header{font-size:13px}#note{font-size:11px}}
+section{display:flex}aside{width:181px;flex-shrink:0;padding-right:6px}aside button{display:block;width:100%;text-align:left;overflow:hidden;white-space:nowrap}#docs{max-height:200px;overflow:auto}#outline{max-height:245px;overflow:auto}#outline button{border:0;font-size:13px;padding:8px}
+#desk{flex:1;min-width:0;background:#838a99;padding:12px;border:2px inset white}
+#text,#page{width:100%;height:530px;overflow:auto;margin:0;padding:24px 42px;border:0;background:#fffdf7;box-shadow:2px 2px #4e5261}
+#text{font:16px/1.6 monospace;resize:none}#page{font:17px/1.52 Georgia,serif;overflow-wrap:anywhere}#page h1{color:#193480;font-size:34px;margin:6px 0 15px;border-bottom:2px solid #193480}#page h2{color:#206153;font: bold 22px Arial}#page p{margin:10px 0}#page ul{margin:5px 0}#page blockquote{margin:15px 0;padding:9px 16px;background:#e6efee;border-left:5px solid #287261}
+pre,code{background:#e5e9f1;font:14px monospace}pre{padding:10px;white-space:pre-wrap}#filename{width:180px}#bar{padding:0 0 5px}
+@media(max-width:700px){section{display:block}aside{width:100%}aside button{display:inline-block;width:auto}aside h4,#outline{display:none}#desk{padding:4px}#page,#text{padding:12px}}
+
+body{background:#eff3f9;color:#19263c;font:14px system-ui,Arial,sans-serif}
+main{background:white;border:1px solid #dfe6f0;box-shadow:0 5px 20px #243f6410;border-radius:18px;padding:14px;margin:12px auto}
+header{background:white;color:#182538;letter-spacing:0;font-size:19px;padding:0 0 11px;border-bottom:1px solid #e6ebf2;line-height:32px}
+header img{width:32px;height:32px;border-radius:8px;vertical-align:middle;margin-right:10px}
+header .subtitle{font-size:14px;font-weight:normal;color:#52637b;padding-left:10px}
+header #note,header #save{font-size:12px;font-weight:bold;color:#4154c3;background:#ebeeff;padding:0 10px;line-height:26px;margin-top:3px;border-radius:15px}
+nav{padding:9px 0}
+button,input,textarea,select{font-family:system-ui,Arial,sans-serif;border:1px solid #d7dfea;border-radius:8px;color:#25344a;background:white}
+button,select{cursor:pointer}button{font-weight:500;min-height:0}
+button:hover,button:active{background:#ebeeff;border-color:#4154c3}
+button.on,button.on:hover{border:1px solid #4154c3;background:#4154c3;color:white}
+button:disabled{background:#f8f9fb;color:#8995a8;border-color:#edf0f5}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #4154c3;outline-offset:1px}
+nav button,nav input,nav select{min-height:32px;margin:2px 0}
+nav #example{background:#ebeeff;border-color:#ebeeff;color:#4154c3;font-weight:bold}
+.sunken{border:1px solid #e0e6ee;border-radius:10px}
+h4{background:#f1f5fa;border-radius:7px;color:#4c5f78;letter-spacing:.3px}
+footer{border:0;color:#586b83;padding:8px 3px 2px}
+
+#desk{border:0;background:#e9edf5;border-radius:12px}
+#text,#page{border-radius:7px;background:white;box-shadow:0 2px 5px #17203612;color:#1f293d}
+#bar{padding:5px 0 10px}#bar button{background:#f1f4f9;border-color:white}
+#docs button,#outline button{border-color:white}#docs button.on,nav #save{background:#4154c3;color:white}
+
+@media(max-width:850px){main{margin:0 auto;padding:8px;border:0;border-radius:0}header{font-size:17px;padding-bottom:7px}}
+@media(max-width:530px){header .subtitle{display:none}header #note,header #save{max-width:60%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+@media print{body,main,#desk,#page{background:white;border:0;box-shadow:none;padding:0;margin:0;width:100%;height:auto;overflow:visible}nav,aside,#bar,footer,header,#text{display:none!important}#page{display:block!important}section{display:block}}
+
+@media screen and (prefers-color-scheme: dark) {
+ :root{color-scheme:dark}
+ body{background:#101620;color:#e5edf7}
+ main,header{background:#192230;color:#f1f5fb;border-color:#344256;box-shadow:none}
+ header .subtitle,footer{color:#b4c5db}
+ button,select,input,textarea{background:#263449;border-color:#40516a;color:#eef4fc}
+ button:hover,button:active{background:#374c68;border-color:#89baff}
+ button:disabled{background:#1b2636;color:#8495ad;border-color:#2d3b50}
+ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #90c6ff}
+ header #save,header #note,nav #example,h4{background:#263b54;color:#bfdbff;border-color:#405977}
+ .sunken{background:#111b28;border-color:#34465e}
+ a{color:#91caff}
+ #desk{background:#101620}
+ #text,#page{color:#e1e9f4;background:#1e2939}
+ #page h1{color:#accaff;border-color:#486180}#page h2{color:#83dec7}
+ #page blockquote,pre,code{background:#2b3a50}
+ #bar button,#docs button,#outline button{border-color:#34465e}
+ #bar button{background:#263449}
+ #bar button:hover{background:#374c68}
+}
+</style></head><body><main><header><span id="note">Offline</span><img alt="" src="data:image/jpeg;base64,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">Write<span class="subtitle">Markdown</span></header>
+<nav><button id="example">Example</button> <span class="right"><button id="edit">Edit</button><button id="show">Show</button></span>
+<button id="new">New</button> <button id="open">Open .md</button><input id="file" type="file" accept=".md,.markdown,.txt" hidden>
+<button id="save">Save</button> <button id="export">Export .md</button> <button id="print">Print</button> &nbsp;
+<input id="filename" maxlength="64" aria-label="Document name"> <button id="rename">Rename</button></nav>
+<div id="bar"><button id="undo">Undo</button><button id="redo">Redo</button> &nbsp;
+<button id="h1">H1</button><button id="h2">H2</button><button id="bold"><b>B</b></button><button id="italic"><i>I</i></button><button id="list">List</button><button id="quote">Quote</button><button id="code">Code</button> &nbsp; <input id="find" placeholder="Find text" size="13"><button id="next">Next</button></div>
+<section><aside><h4>DOCUMENTS</h4><div id="docs"></div><h4>OUTLINE</h4><div id="outline"></div></aside><div id="desk"><textarea id="text" aria-label="Markdown source" spellcheck="true"></textarea><article id="page"></article></div></section>
+<footer id="status"></footer>
+</main><script>
+'use strict';
+const $=id=>document.getElementById(id);
+function note(s){$('note').textContent=s}
+function read(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}}
+function write(k,v){try{localStorage.setItem(k,JSON.stringify(v));if(location.protocol==='file:')note('Session only');else return true}catch(e){note('Storage full · unsaved')}return false}
+function download(name,data,type){let a=document.createElement('a');a.href='data:'+type+';charset=utf-8,'+encodeURIComponent(data);a.setAttribute('download',name);document.body.appendChild(a);a.click();a.remove()}
+function safe(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function click(id,fn){$(id).onclick=fn}
+const sample='# A field guide to Duck Hill\n\n**Field notes** · Sunday, 7 June\n\nAt first light, follow the path past the old windmill. The pond is just over the ridge, where the grass gives way to reeds.\n\n## What to bring\n\n- A small sketchbook and a soft pencil\n- Binoculars for the far bank\n- A flask of tea\n\n## By the water\n\n> Sit still for five minutes. The first duck always spots you first.\n\nUse *Edit* to change these notes. Choose **Show** to read them, or press Ctrl+E to switch views.';
+const t=$('text'),page=$('page');
+let library=read('library',{index:0,docs:[{name:'Field notes',body:sample}]}),editing=false,past=[],future=[],last=0;
+function current(){return library.docs[library.index]}
+function persist(){if(write('library',library))note('Saved locally')}
+function inline(s){
+ return safe(s).replace(/\x60([^\x60]+)\x60/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/\*([^*]+)\*/g,'<i>$1</i>').replace(/\[([^\]]+)\]\([^)]+\)/g,'<u>$1</u>')
+}
+function render(){
+ let html='',list=false,pre=false,para=[],n=0;
+ function end(){if(para.length){html+='<p>'+inline(para.join(' '))+'</p>';para=[]}if(list){html+='</ul>';list=false}}
+ for(let line of t.value.split('\n')){
+  if(line.startsWith('\x60\x60\x60')){end();html+=pre?'</pre>':'<pre>';pre=!pre;continue}
+  if(pre){html+=safe(line)+'\n';continue}
+  let h=line.match(/^(#{1,6}) +(.+)/);
+  if(h){end();let k=h[1].length;html+='<h'+k+' id="sec'+n+++'">'+inline(h[2])+'</h'+k+'>'}
+  else if(/^[-*] /.test(line)){if(!list){end();html+='<ul>';list=true}html+='<li>'+inline(line.slice(2))+'</li>'}
+  else if(/^> /.test(line)){end();html+='<blockquote>'+inline(line.slice(2))+'</blockquote>'}
+  else if(!line.trim())end();
+  else if(line==='---'){end();html+='<hr>'}
+  else{if(list)end();para.push(line)}
+ }
+ end();page.innerHTML=html+(pre?'</pre>':'')
+}
+function stats(){
+ $('status').textContent=(editing?'Edit':'Show')+'    /    '+(t.value.match(/\S+/g)||[]).length+' words    /    '+t.value.length+' characters    /    Markdown    ·    Ctrl+E switches views';
+ $('outline').textContent='';let i=0;
+ for(let h of t.value.matchAll(/^(#{1,6}) +(.+)/gm)){
+  let b=document.createElement('button'),k=i++;b.textContent=(h[1].length>1?'  ›  ':'')+h[2];
+  b.onclick=()=>{if(editing){t.focus();t.setSelectionRange(h.index,h.index+h[0].length)}else if($('sec'+k))$('sec'+k).scrollIntoView()};$('outline').appendChild(b)
+ }
+}
+function mode(edit){
+ editing=edit;t.style.display=edit?'block':'none';page.style.display=edit?'none':'block';
+ $('edit').className=edit?'on':'';$('show').className=edit?'':'on';
+ if(edit)t.focus();else render();stats()
+}
+function load(i,edit){
+ library.index=i;t.value=current().body;$('filename').value=current().name;past=[];future=[];last=0;$('docs').textContent='';
+ library.docs.forEach((v,j)=>{let b=document.createElement('button');b.textContent=v.name;b.className=i===j?'on':'';b.onclick=()=>load(j,false);$('docs').appendChild(b)});
+ mode(edit);page.scrollTop=t.scrollTop=0;persist()
+}
+function create(name,body){
+ library.docs.push({name,body});load(library.docs.length-1,true)
+}
+function update(force){
+ let now=Date.now();
+ if(current().body!==t.value){
+  if(force||now-last>700)past.push(current().body);
+  if(past.length>60)past.shift();last=force?0:now;future=[];current().body=t.value;stats();persist()
+ }
+}
+t.oninput=()=>update(false);
+function undo(from,to){
+ if(!from.length)return;to.push(t.value);t.value=current().body=from.pop();last=0;mode(editing);persist()
+}
+function format(a,b){
+ let i=t.selectionStart,j=t.selectionEnd;
+ if(!editing){mode(true);return note('Select text, then format')}
+ if(!b){i=t.value.lastIndexOf('\n',i-1)+1;b=''}
+ let part=t.value.slice(i,j);t.value=t.value.slice(0,i)+a+part+b+t.value.slice(j);
+ t.focus();t.setSelectionRange(i+a.length,j+a.length);update(true)
+}
+for(let [id,str] of Object.entries({h1:'# ',h2:'## ',list:'- ',quote:'> ',bold:'**',italic:'*',code:'\x60'}))click(id,()=>format(str,str.endsWith(' ')?'':str));
+click('undo',()=>undo(past,future));click('redo',()=>undo(future,past));
+click('next',()=>{let q=$('find').value;if(!q)return;mode(true);let k=t.value.toLowerCase(),a=k.indexOf(q.toLowerCase(),t.selectionEnd);if(a<0)a=k.indexOf(q.toLowerCase());if(a<0)return note('No match');t.setSelectionRange(a,a+q.length)});
+click('new',()=>create('Untitled '+(library.docs.length+1),''));
+click('edit',()=>mode(true));click('show',()=>mode(false));click('save',persist);
+click('rename',()=>{let name=$('filename').value.trim();if(name){current().name=name;load(library.index,editing)}});
+click('export',()=>download(current().name+'.md',t.value,'text/plain'));
+click('print',()=>{mode(false);if(typeof window.print==='function')window.print();else note('Use the browser print command')});
+click('open',()=>{let f=$('file');if(f.showPicker)f.showPicker();else f.click()});
+$('file').onchange=async()=>{let f=$('file').files[0];if(!f)return;$('file').value='';if(f.size>1000000)return note('Choose a file under 1 MB');try{create(f.name.replace(/\.(md|markdown|txt)$/i,''),await f.text())}catch(e){note('Could not read file')}};
+document.addEventListener('keydown',e=>{if(!e.ctrlKey&&!e.metaKey)return;let k=({e:editing?'show':'edit',s:'save',z:e.shiftKey?'redo':'undo',y:'redo',b:'bold',i:'italic'})[e.key.toLowerCase()];if(k){e.preventDefault();$(k).click()}});
+load(library.index,false)
+
+click('example',()=>{create('Field notes '+(library.docs.length+1),sample);mode(false)})
+</script></body></html>

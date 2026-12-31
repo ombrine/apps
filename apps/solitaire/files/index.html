@@ -1,0 +1,199 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Solitaire</title><style>
+*{box-sizing:border-box}body{margin:0;background:#386262;color:#14263c;font:14px Arial,sans-serif}
+main{width:948px;max-width:100%;margin:16px auto;padding:6px;border:2px outset #fff;background:#d6d9df;box-shadow:5px 5px #204548}
+header{background:#193480;color:white;padding:8px 10px;font-weight:bold;letter-spacing:1px}
+#note{float:right;font-weight:normal;font-size:13px;letter-spacing:0}
+nav{padding:5px 0;line-height:34px}button,input,textarea,select{font:14px Arial,sans-serif;color:#14263c;border:2px inset white;background:white;padding:5px 8px;max-width:100%}
+button{border:2px outset white;background:#d6d9df;cursor:pointer;touch-action:manipulation}
+button:hover{background:#ebeff7}button:active,button.on{border-style:inset;background:white;color:#163a9b}
+button:disabled{color:#727988}button:focus-visible{outline:2px solid #ee9b27}footer{margin-top:5px;padding:5px 8px;border:2px inset white;font-size:13px}
+.right{float:right}.sunken{border:2px inset white;background:white;overflow:auto}h4{background:#c0c6d0;margin:0;padding:7px;letter-spacing:1px}
+@media(max-width:700px){main{margin:0 auto;padding:3px}.right{float:none}header{font-size:13px}#note{font-size:11px}}
+main{width:906px}#felt{background:#07654e;border:2px inset white;overflow:auto;padding:14px 0;user-select:none}#table{position:relative;margin:auto;min-width:345px}
+.card{position:absolute;background:#fffef7;color:#18243c;padding:0;border:1px solid #1f3836;border-radius:5px;text-align:left;box-shadow:1px 2px #00372c;line-height:1;font-family:Georgia,serif}
+.card b{position:absolute;top:3%;left:5%;font-family:Arial,sans-serif}.card .pip{display:block;text-align:center;position:absolute;top:30%;left:0;width:100%;font-size:2.5em}
+.card i{position:absolute;right:5%;bottom:4%;font-style:normal}.red{color:#bf293d}
+.slot,.slot:hover{border:2px solid #034332;background:#0a5847;color:#73ba9d;box-shadow:inset 1px 1px #529779;text-align:center}
+.back,.back:hover{background:#213e89;color:#f7d48e;text-align:center;border:3px solid ivory}
+.back span{position:absolute;left:5%;top:4%;width:90%;height:92%;border:1px solid #98addf;padding-top:33%;font-size:1.05em}
+.marks{position:absolute;left:0;width:100%;text-align:center;line-height:1}.court{display:block;position:absolute;left:23%;width:54%;top:24%;height:52%;border:2px solid #c69346;background:#ffedc8;color:#963123;text-align:center;padding-top:6%;font-size:1.55em}
+.pick,.pick:hover{background:#ffe5a1;outline:2px solid #ffc03c}.right{font-size:13px}#tip{padding:6px;min-height:30px}
+
+body{background:#eff3f9;color:#19263c;font:14px system-ui,Arial,sans-serif}
+main{background:white;border:1px solid #dfe6f0;box-shadow:0 5px 20px #243f6410;border-radius:18px;padding:14px;margin:12px auto}
+header{background:white;color:#182538;letter-spacing:0;font-size:19px;padding:0 0 11px;border-bottom:1px solid #e6ebf2;line-height:32px}
+header img{width:32px;height:32px;border-radius:8px;vertical-align:middle;margin-right:10px}
+header .subtitle{font-size:14px;font-weight:normal;color:#52637b;padding-left:10px}
+header #note,header #save{font-size:12px;font-weight:bold;color:#04745d;background:#dff7ef;padding:0 10px;line-height:26px;margin-top:3px;border-radius:15px}
+nav{padding:9px 0}
+button,input,textarea,select{font-family:system-ui,Arial,sans-serif;border:1px solid #d7dfea;border-radius:8px;color:#25344a;background:white}
+button,select{cursor:pointer}button{font-weight:500;min-height:0}
+button:hover,button:active{background:#dff7ef;border-color:#04745d}
+button.on,button.on:hover{border:1px solid #04745d;background:#04745d;color:white}
+button:disabled{background:#f8f9fb;color:#8995a8;border-color:#edf0f5}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #04745d;outline-offset:1px}
+nav button,nav input,nav select{min-height:32px;margin:2px 0}
+nav #example{background:#dff7ef;border-color:#dff7ef;color:#04745d;font-weight:bold}
+.sunken{border:1px solid #e0e6ee;border-radius:10px}
+h4{background:#f1f5fa;border-radius:7px;color:#4c5f78;letter-spacing:.3px}
+footer{border:0;color:#586b83;padding:8px 3px 2px}
+
+#felt{border:0;border-radius:14px;background:#09634f}
+.card{border-radius:8px;box-shadow:0 2px 4px #062e3970}
+.slot,.slot:hover{border:1px solid #63b39f;background:#095746;box-shadow:none}
+.back,.back:hover{background:#2246a6;color:#ffdd97;border:3px solid white}
+.back span{border-radius:5px}#tip{color:#475d75}
+
+@media(max-width:850px){main{margin:0 auto;padding:8px;border:0;border-radius:0}header{font-size:17px;padding-bottom:7px}}
+@media(max-width:530px){header .subtitle{display:none}header #note,header #save{max-width:60%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+
+@media screen and (prefers-color-scheme: dark) {
+ :root{color-scheme:dark}
+ body{background:#101620;color:#e5edf7}
+ main,header{background:#192230;color:#f1f5fb;border-color:#344256;box-shadow:none}
+ header .subtitle,footer{color:#b4c5db}
+ button,select,input,textarea{background:#263449;border-color:#40516a;color:#eef4fc}
+ button:hover,button:active{background:#374c68;border-color:#89baff}
+ button:disabled{background:#1b2636;color:#8495ad;border-color:#2d3b50}
+ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #90c6ff}
+ header #save,header #note,nav #example,h4{background:#263b54;color:#bfdbff;border-color:#405977}
+ .sunken{background:#111b28;border-color:#34465e}
+ a{color:#91caff}
+ #tip{color:#b4c5db}
+}
+</style></head><body><main><header><span id="note">Offline</span><img alt="" src="data:image/jpeg;base64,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">Solitaire<span class="subtitle">Klondike</span></header>
+<nav><button id="example">Practice</button> <span class="right" id="score"></span>
+<button id="deal">New deal</button> <select id="draw" aria-label="Draw count" title="Changing draw mode starts a new deal"><option value="1">Draw one</option><option value="3">Draw three</option></select>
+<button id="undo">Undo</button> <button id="auto">Auto move</button> <button id="hint">Hint</button></nav>
+<div id="felt"><div id="table"></div></div><div id="tip" aria-live="polite">Choose a card or run, then its destination. Click the deck to draw.</div>
+<footer>Build down in alternating colors. Move kings to empty spaces. Build each suit from ace to king above.</footer>
+</main><script>
+'use strict';
+const $=id=>document.getElementById(id);
+function note(s){$('note').textContent=s}
+function read(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}}
+let sandbox=false;function write(k,v){if(sandbox)return false;try{localStorage.setItem(k,JSON.stringify(v));if(location.protocol==='file:')note('Session only');else return true}catch(e){note('Storage full · unsaved')}return false}
+function download(name,data,type){let a=document.createElement('a');a.href='data:'+type+';charset=utf-8,'+encodeURIComponent(data);a.setAttribute('download',name);document.body.appendChild(a);a.click();a.remove()}
+function safe(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function click(id,fn){$(id).onclick=fn}
+const ranks=['A','2','3','4','5','6','7','8','9','10','J','Q','K'],suits=['♠','♥','♣','♦'];
+let state=read('deal',null),stack=[],pick=null,stats=read('stats',{games:0,wins:0});
+const suit=c=>Math.floor(c/13),rank=c=>c%13,lastCard=a=>a[a.length-1],label=c=>ranks[rank(c)]+suits[suit(c)];
+function deal(draw){
+ let pack=Array.from({length:52},(_,i)=>i);
+ for(let i=51;i>0;i--){let j=Math.floor(Math.random()*(i+1));[pack[i],pack[j]]=[pack[j],pack[i]]}
+ let piles=Array.from({length:13},()=>[]);
+ for(let i=0;i<7;i++)piles[i]=pack.splice(0,i+1);
+ piles[11]=pack;
+ state={draw,piles,hidden:[0,1,2,3,4,5,6],moves:0,won:false};pick=null;stack=[];stats.games++;write('stats',stats);
+ render('New deal. Select a face-up card to start.')
+}
+function remember(){stack.push(JSON.stringify(state));if(stack.length>100)stack.shift();state.moves++}
+function stock(){
+ if(state.won)return;
+ let a=state.piles[11],b=state.piles[12];if(!a.length&&!b.length)return;
+ remember();pick=null;
+ if(!a.length){while(b.length)a.push(b.pop())}
+ else for(let j=0;j<state.draw&&a.length;j++)b.push(a.pop());
+ render('Select the top waste card or draw again.')
+}
+function legal(from,i,to){
+ let p=state.piles,src=p[from],dst=p[to];
+ if(from===to||from===11||to>10||i<0||i>=src.length||i<(state.hidden[from]||0)||from>=7&&i!==src.length-1)return false;
+ let c=src[i],d=lastCard(dst);
+ if(to>=7)return i===src.length-1&&suit(c)===to-7&&rank(c)===dst.length;
+ return !dst.length?rank(c)===12:rank(d)===rank(c)+1&&suit(d)%2!==suit(c)%2
+}
+function move(from,i,to){
+ if(state.won||!legal(from,i,to))return false;
+ remember();let p=state.piles;
+ p[to].push(...p[from].splice(i));
+ if(from<7&&p[from].length&&state.hidden[from]===p[from].length)state.hidden[from]--;
+ pick=null;state.won=p.slice(7,11).every(a=>a.length===13);
+ if(state.won){stats.wins++;write('stats',stats);stack=[]}
+ render(state.won?'All four suits complete! You won.':'Moved to '+(to<7?'column '+(to+1):suits[to-7])+'.');return true
+}
+function choose(j,i){
+ if(state.won)return;if(j===11)return stock();
+ let p=state.piles[j];
+ if(pick){
+  let [from,k]=pick;
+  if(from===j&&i===k){
+   pick=null;if(j<7||j===12){if(move(j,i,7+suit(p[i])))return}
+   return render('Selection cleared.')
+  }
+  if(move(from,k,j))return
+ }
+ if(i<0||i<(state.hidden[j]||0)){pick=null;return render('Choose a face-up card.')}
+ pick=[j,i];render(label(p[i])+' selected. Choose a destination or click again to send to its ace pile.')
+}
+function help(auto){
+ let p=state.piles;
+ for(let j of [12,0,1,2,3,4,5,6,7,8,9,10]){
+  let a=p[j];
+  for(let i=a.length-1;i>=(state.hidden[j]||0);i--){
+   for(let k of [7,8,9,10,0,1,2,3,4,5,6]){
+    if(!legal(j,i,k)||k<7&&(!p[k].length&&i===0&&j<7||auto))continue;
+    if(auto)return move(j,i,k);
+    pick=[j,i];return render('Try '+label(a[i])+' on '+(k>=7?'the '+suits[k-7]+' pile':p[k].length?label(lastCard(p[k])):'an empty column')+'.')
+   }
+  }
+ }
+ render(auto?'No card can move to an ace pile yet.':'Try drawing another card.')
+}
+function face(c){
+ let n=rank(c)+1,s=suits[suit(c)],pips='';
+ if(n===1)pips='<span class="pip">'+s+'</span>';
+ else if(n>10)pips='<span class="court">'+ranks[n-1]+'<br>'+s+'</span>';
+ else {
+  let pattern=['','','11','111','22','212','222','2122','21212','22122','22222'][n];
+  for(let i=0;i<pattern.length;i++){
+   let y=17+i*52/(pattern.length-1);
+   pips+='<span class="marks" style="top:'+y+'%">'+(pattern[i]==='1'?s:s+'  '+s)+'</span>'
+  }
+ }
+ return '<b>'+label(c)+'</b>'+pips+'<i>'+ranks[rank(c)]+'</i>'
+}
+function render(msg){
+ let board=$('table');board.textContent='';
+ let step=Math.floor(Math.min(850,Math.max(345,window.innerWidth-42))/7),w=step-8,h=Math.round(w*1.32),gap=Math.floor(h*.20),base=h+18,bottom=base+h;
+ board.style.width=step*7+'px';
+ function card(j,i,col,y,c,kind){
+  let b=document.createElement('button'),x=col*step+4;
+  b.className='card '+kind+(kind===''&&suit(c)%2?' red':'')+(pick&&pick[0]===j&&i>=pick[1]?' pick':'');
+  b.style.cssText='left:'+x+'px;top:'+y+'px;width:'+w+'px;height:'+h+'px;font-size:'+Math.max(11,Math.floor(w*.19))+'px';
+  if(kind==='back')b.innerHTML='<span>✧ ✦ ✧</span>';
+  else if(kind==='slot')b.textContent=c;
+  else b.innerHTML=face(c);
+  b.setAttribute('aria-label',j===11?'Draw cards':kind==='back'?'Face down':kind==='slot'?'Empty '+c:label(c));
+  b.onclick=()=>choose(j,i);board.appendChild(b);bottom=Math.max(bottom,y+h)
+ }
+ let p=state.piles;
+ card(11,0,0,0,'↻',p[11].length?'back':'slot');
+ if(p[12].length)card(12,p[12].length-1,1,0,lastCard(p[12]),'');
+ for(let j=7;j<11;j++)card(j,p[j].length-1,j-4,0,p[j].length?lastCard(p[j]):suits[j-7],p[j].length?'':'slot');
+ for(let j=0;j<7;j++){
+  let y=base;
+  if(!p[j].length)card(j,-1,j,y,'K','slot');
+  p[j].forEach((c,i)=>{let down=i<state.hidden[j];card(j,i,j,y,c,down?'back':'');y+=down?Math.max(9,Math.floor(gap*.52)):gap})
+ }
+ board.style.height=Math.max(bottom+7,Math.min(490,step*5))+'px';
+ $('draw').selectedIndex=state.draw===3?1:0;$('undo').disabled=!stack.length;
+ $('score').textContent='Stock '+p[11].length+'   /   Moves '+state.moves+'   /   Wins '+stats.wins;
+ if(msg)$('tip').textContent=msg;
+ if(write('deal',state))note('Saved locally')
+}
+click('deal',()=>deal(state.draw));$('draw').onchange=()=>deal($('draw').selectedIndex?3:1);
+click('undo',()=>{if(stack.length){state=JSON.parse(stack.pop());pick=null;render('Move undone.')}});
+click('auto',()=>help(true));click('hint',()=>help(false));
+if(!state)deal(1);else render(state.won?'You won. Choose New deal to play again.':'Deal restored.');
+window.addEventListener('resize',()=>render())
+
+let prior;
+click('example',()=>{
+ if(sandbox){[state,stack,pick,stats]=prior;sandbox=false;$('example').textContent='Practice';render('Your deal restored.');return}
+ prior=[state,stack,pick,{...stats}];sandbox=true;deal(1);state.piles=Array.from({length:13},()=>[]);state.hidden.fill(0);
+ for(let i=0;i<4;i++){state.piles[7+i]=Array.from({length:10},(_,k)=>13*i+k);state.piles[i]=[13*i+12,13*i+11,13*i+10]}
+ $('example').textContent='Return';note('Practice · scores off');render('Finish this deal. Move the four jacks to their suits, then the queens and kings.')
+})
+</script></body></html>

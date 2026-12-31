@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#060218">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="Switchback — an original neon pseudo-3D bike racing game. Carve the light, dodge barriers, boost, and chase the horizon.">
+  <title>Switchback — Neon Road Runner</title>
+  <link rel="stylesheet" href="style.css">
+<style>button:focus-visible{outline:3px solid #fff;outline-offset:4px}</style></head>
+<body data-mode="menu" data-boosting="false">
+  <main id="app">
+    <canvas id="game-canvas" aria-label="Switchback neon bike racing game"></canvas>
+
+
+    <header id="hud" class="hud" aria-label="Ride status">
+      <div class="hud-left">
+        <div class="brand-lockup" aria-hidden="true">
+          <span class="brand-mark"></span>
+          <span class="brand-word">SWITCHBACK</span>
+        </div>
+        <div id="status-chip" class="status-chip" data-state="ready">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="hud-state">READY</span>
+        </div>
+      </div>
+
+      <div class="score-block">
+        <div class="score-label">SCORE</div>
+        <div id="score" class="score">000000</div>
+      </div>
+
+      <div class="hud-right">
+        <div class="best-block">
+          <div class="best-label">BEST</div>
+          <div id="high-score" class="high-score">000000</div>
+        </div>
+        <button id="pause-btn" class="icon-btn" type="button" aria-label="Pause game" title="Pause (P)">
+          <span class="pause-icon" aria-hidden="true"></span>
+        </button>
+      </div>
+    </header>
+
+    <div id="event-flash" class="event-flash" role="status" aria-live="polite"></div>
+
+    <section id="telemetry" class="telemetry" aria-label="Ride telemetry">
+      <div class="tele-row">
+        <div class="speed-read"><span id="speed">000</span><span class="unit">KM/H</span></div>
+        <div id="cores" class="cores" aria-label="Core integrity: 3 of 3">
+          <span class="core"></span><span class="core"></span><span class="core"></span>
+        </div>
+      </div>
+      <div class="boost-row">
+        <span class="boost-label">BOOST</span>
+        <div id="boost-track" class="boost-track" role="progressbar" aria-label="Boost charge" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
+          <div id="boost-fill" class="boost-fill"></div>
+        </div>
+        <span id="boost-value" class="boost-value">100</span>
+      </div>
+    </section>
+
+    <div id="touch-controls" class="touch-controls" aria-label="Touch controls">
+      <div class="steer-pad">
+        <button id="steer-left" class="ctrl-btn steer" type="button" aria-label="Steer left">
+          <span class="arrow arrow-left" aria-hidden="true"></span>
+        </button>
+        <button id="steer-right" class="ctrl-btn steer" type="button" aria-label="Steer right">
+          <span class="arrow arrow-right" aria-hidden="true"></span>
+        </button>
+      </div>
+      <button id="boost-btn" class="ctrl-btn boost" type="button" aria-label="Boost">
+        <span class="boost-text">BOOST</span>
+      </button>
+    </div>
+
+    <section id="menu-screen" class="overlay overlay-menu" aria-labelledby="menu-title">
+      <div class="menu-panel">
+        <div class="eyebrow"><span class="eyebrow-line" aria-hidden="true"></span>ENDLESS NEON RIDE // EST. 2088</div>
+        <h1 id="menu-title" class="logo" aria-label="Switchback"><span class="logo-a">SWITCH</span><span class="logo-b">BACK</span></h1>
+        <p class="tagline">Carve the light. Thread the wreckage. Chase the horizon.</p>
+
+        <div class="menu-best">
+          <span class="menu-best-label">PERSONAL BEST</span>
+          <strong id="menu-best" class="menu-best-value">000000</strong>
+        </div>
+
+        <button id="start-btn" class="btn btn-primary btn-start" type="button">
+          <span class="btn-label">START RIDE</span>
+          <span class="btn-arrow" aria-hidden="true">→</span>
+        </button>
+
+        <button id="practice" class="btn btn-ghost" type="button">Practice · no barriers</button><div class="how-to" aria-label="How to play">
+          <div class="how-item">
+            <span class="how-keys"><kbd>A</kbd><kbd>D</kbd> <em>/</em> <kbd>←</kbd><kbd>→</kbd></span>
+            <span class="how-label">steer</span>
+          </div>
+          <div class="how-item">
+            <span class="how-keys"><kbd>SPACE</kbd></span>
+            <span class="how-label">hold to boost</span>
+          </div>
+          <div class="how-item how-touch">
+            <span class="how-keys">◀ ▶ <em>+</em> BOOST</span>
+            <span class="how-label">touch</span>
+          </div>
+        </div>
+
+        <p class="menu-footnote">Click the road for mouse steering · Esc to pause</p>
+      </div>
+    </section>
+
+    <section id="pause-screen" class="overlay overlay-center" aria-labelledby="pause-title" hidden>
+      <div class="panel result-panel pause-panel">
+        <div class="eyebrow eyebrow-center">SIGNAL HOLD</div>
+        <h2 id="pause-title" class="panel-title">PAUSED</h2>
+        <p class="panel-copy">The neon can wait. Your run is exactly where you left it.</p>
+        <div class="panel-actions">
+          <button id="resume-btn" class="btn btn-primary" type="button">
+            <span class="btn-label">RESUME RIDE</span>
+            <span class="btn-arrow" aria-hidden="true">→</span>
+          </button>
+          <button id="pause-restart-btn" class="btn btn-ghost" type="button">
+            <span class="btn-label">RESTART RUN</span>
+          </button>
+          <button id="pause-menu-btn" class="btn btn-text" type="button">
+            <span class="btn-label">END RUN &amp; BACK TO START</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section id="gameover-screen" class="overlay overlay-center" aria-labelledby="gameover-title" hidden>
+      <div class="panel result-panel gameover-panel">
+        <div id="gameover-eyebrow" class="eyebrow eyebrow-center">RUN TERMINATED</div>
+        <h2 id="gameover-title" class="panel-title panel-title-hot">WIPEOUT</h2>
+        <div id="new-best-badge" class="new-best" hidden>NEW HIGH SCORE</div>
+
+        <div class="final-score-wrap">
+          <span class="final-label">FINAL SCORE</span>
+          <strong id="final-score" class="final-score">000000</strong>
+          <span class="final-best-line">PERSONAL BEST <strong id="final-best">000000</strong></span>
+        </div>
+
+        <div class="result-stats">
+          <div class="stat">
+            <span class="stat-label">DISTANCE</span>
+            <strong id="final-distance" class="stat-value">0.00 KM</strong>
+          </div>
+          <div class="stat">
+            <span class="stat-label">TOP SPEED</span>
+            <strong id="final-speed" class="stat-value">0 KM/H</strong>
+          </div>
+          <div class="stat">
+            <span class="stat-label">CELLS</span>
+            <strong id="final-cells" class="stat-value">0</strong>
+          </div>
+        </div>
+
+        <div class="panel-actions">
+          <button id="restart-btn" class="btn btn-primary" type="button">
+            <span class="btn-label">RIDE AGAIN</span>
+            <span class="btn-arrow" aria-hidden="true">↻</span>
+          </button>
+          <button id="gameover-menu-btn" class="btn btn-ghost" type="button">
+            <span class="btn-label">BACK TO START</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <noscript>
+      <div class="noscript-note">Switchback needs JavaScript enabled to ride.</div>
+    </noscript>
+  </main>
+
+  <script src="js/state.js"></script>
+  <script src="js/input.js"></script>
+  <script src="js/track.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/render.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

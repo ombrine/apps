@@ -1,0 +1,165 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Calc</title><style>
+*{box-sizing:border-box}body{margin:0;background:#386262;color:#14263c;font:14px Arial,sans-serif}
+main{width:948px;max-width:100%;margin:16px auto;padding:6px;border:2px outset #fff;background:#d6d9df;box-shadow:5px 5px #204548}
+header{background:#193480;color:white;padding:8px 10px;font-weight:bold;letter-spacing:1px}
+#note{float:right;font-weight:normal;font-size:13px;letter-spacing:0}
+nav{padding:5px 0;line-height:34px}button,input,textarea,select{font:14px Arial,sans-serif;color:#14263c;border:2px inset white;background:white;padding:5px 8px;max-width:100%}
+button{border:2px outset white;background:#d6d9df;cursor:pointer;touch-action:manipulation}
+button:hover{background:#ebeff7}button:active,button.on{border-style:inset;background:white;color:#163a9b}
+button:disabled{color:#727988}button:focus-visible{outline:2px solid #ee9b27}footer{margin-top:5px;padding:5px 8px;border:2px inset white;font-size:13px}
+.right{float:right}.sunken{border:2px inset white;background:white;overflow:auto}h4{background:#c0c6d0;margin:0;padding:7px;letter-spacing:1px}
+@media(max-width:700px){main{margin:0 auto;padding:3px}.right{float:none}header{font-size:13px}#note{font-size:11px}}
+section{display:flex;flex-wrap:wrap}aside{width:326px;max-width:100%;margin-right:8px}article{flex:1;min-width:300px}#expr,#result{display:block;width:100%;font:21px monospace;text-align:right;padding:10px;background:#eef8e7}#result{color:#235145;font-weight:bold;overflow:auto}#keys button{width:20%;height:43px;font-size:16px}#keys .op{color:#14378b;font-weight:bold}#log{height:115px}#log button{width:100%;text-align:left}canvas{width:100%;display:block;touch-action:none;cursor:grab}article input{width:81%}p{margin:6px 0;font:bold 16px monospace}
+
+body{background:#eff3f9;color:#19263c;font:14px system-ui,Arial,sans-serif}
+main{background:white;border:1px solid #dfe6f0;box-shadow:0 5px 20px #243f6410;border-radius:18px;padding:14px;margin:12px auto}
+header{background:white;color:#182538;letter-spacing:0;font-size:19px;padding:0 0 11px;border-bottom:1px solid #e6ebf2;line-height:32px}
+header img{width:32px;height:32px;border-radius:8px;vertical-align:middle;margin-right:10px}
+header .subtitle{font-size:14px;font-weight:normal;color:#52637b;padding-left:10px}
+header #note,header #save{font-size:12px;font-weight:bold;color:#3c50c5;background:#ebeeff;padding:0 10px;line-height:26px;margin-top:3px;border-radius:15px}
+nav{padding:9px 0}
+button,input,textarea,select{font-family:system-ui,Arial,sans-serif;border:1px solid #d7dfea;border-radius:8px;color:#25344a;background:white}
+button,select{cursor:pointer}button{font-weight:500;min-height:0}
+button:hover,button:active{background:#ebeeff;border-color:#3c50c5}
+button.on,button.on:hover{border:1px solid #3c50c5;background:#3c50c5;color:white}
+button:disabled{background:#f8f9fb;color:#8995a8;border-color:#edf0f5}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #3c50c5;outline-offset:1px}
+nav button,nav input,nav select{min-height:32px;margin:2px 0}
+nav #example{background:#ebeeff;border-color:#ebeeff;color:#3c50c5;font-weight:bold}
+.sunken{border:1px solid #e0e6ee;border-radius:10px}
+h4{background:#f1f5fa;border-radius:7px;color:#4c5f78;letter-spacing:.3px}
+footer{border:0;color:#586b83;padding:8px 3px 2px}
+
+#expr,#result{background:#19264a;color:white;border:0;border-radius:10px 10px 0 0}
+#result{color:#92edda;border-radius:0 0 10px 10px}
+#keys{margin:6px 0}#keys button{background:#f0f3f9;border:1px solid white;border-radius:9px}
+#keys .op{background:#ebeeff;color:#3c50c5}#keys button:hover{background:#dce4ff}
+#keys button:active{background:#3c50c5;color:white}#log button{border:0}
+
+@media(max-width:850px){main{margin:0 auto;padding:8px;border:0;border-radius:0}header{font-size:17px;padding-bottom:7px}}
+@media(max-width:530px){header .subtitle{display:none}header #note,header #save{max-width:60%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+.curve1{color:#134898}.curve2{color:#a32b41}
+
+@media screen and (prefers-color-scheme: dark) {
+ :root{color-scheme:dark}
+ body{background:#101620;color:#e5edf7}
+ main,header{background:#192230;color:#f1f5fb;border-color:#344256;box-shadow:none}
+ header .subtitle,footer{color:#b4c5db}
+ button,select,input,textarea{background:#263449;border-color:#40516a;color:#eef4fc}
+ button:hover,button:active{background:#374c68;border-color:#89baff}
+ button:disabled{background:#1b2636;color:#8495ad;border-color:#2d3b50}
+ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #90c6ff}
+ header #save,header #note,nav #example,h4{background:#263b54;color:#bfdbff;border-color:#405977}
+ .sunken{background:#111b28;border-color:#34465e}
+ a{color:#91caff}
+ #keys button{background:#28374b;border-color:#192230}
+ #keys .op{background:#313967;color:#cad3ff}#keys button:hover{background:#404d82}
+ #keys button:active{background:#4658c8}#expr,#result{background:#10192d}
+ .curve1{color:#83c1ff}.curve2{color:#ff93a8}
+}
+</style></head><body><main><header><span id="note">Offline</span><img alt="" src="data:image/jpeg;base64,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">Calc<span class="subtitle">Scientific</span></header>
+<section><aside><nav><button id="angle">Radians</button> <button id="clear">Clear</button> <button id="back">Backspace</button></nav>
+<input id="expr" value="sqrt(2)" aria-label="Expression"><output id="result">1.41421356237</output>
+<div id="keys"></div><h4>HISTORY</h4><div class="sunken" id="log"></div></aside>
+<article><nav><button id="example">Example</button> <button id="plot">Plot curves</button> <button id="send">Use expression</button> <button id="out">−</button><button id="reset">Reset</button><button id="in">+</button></nav>
+<div class="sunken"><canvas id="graph" width="600" height="398"></canvas></div>
+<p class="curve1">f(x) <input aria-label="First curve" id="fx"></p>
+<p class="curve2">g(x) <input aria-label="Second curve" id="gx"></p></article></section>
+<footer id="status">Enter to calculate. Drag to pan the graph. Use * for multiplication and ^ for powers.</footer>
+</main><script>
+'use strict';
+const $=id=>document.getElementById(id);
+function note(s){$('note').textContent=s}
+function read(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}}
+function write(k,v){try{localStorage.setItem(k,JSON.stringify(v));if(location.protocol==='file:')note('Session only');else return true}catch(e){note('Storage full · unsaved')}return false}
+function download(name,data,type){let a=document.createElement('a');a.href='data:'+type+';charset=utf-8,'+encodeURIComponent(data);a.setAttribute('download',name);document.body.appendChild(a);a.click();a.remove()}
+function safe(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function click(id,fn){$(id).onclick=fn}
+function evaluate(source,x=0,deg=false,cell=null){
+ const tokens=source.toLowerCase().match(/(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?|[a-z]+\d*|[^\s]/g)||[];
+ if(tokens.length>256)throw Error('Expression too long');
+ let i=0,rad=deg?Math.PI/180:1;
+ function take(s){if(tokens[i]===s){i++;return true}return false}
+ function need(s){if(!take(s))throw Error('Expected '+s)}
+ function atom(){
+  if(take('(')){let a=expr();need(')');return a}
+  let t=tokens[i++];if(!t)throw Error('Missing number');
+  if(/^\d|^\.\d/.test(t))return Number(t);
+  if(t==='pi'||t==='π')return Math.PI;if(t==='e')return Math.E;
+  if(t==='x'&&!cell)return x;
+  if(cell&&/^[a-z]+\d+$/.test(t))return cell(t);
+  let fn={sin:a=>Math.sin(rad*a),cos:a=>Math.cos(rad*a),tan:a=>Math.tan(rad*a),sqrt:Math.sqrt,ln:Math.log,log:Math.log10,exp:Math.exp,abs:Math.abs,round:Math.round,min:Math.min,max:Math.max,sum:(...a)=>a.reduce((m,n)=>m+n,0),average:(...a)=>a.reduce((m,n)=>m+n,0)/a.length};
+  if(!Object.prototype.hasOwnProperty.call(fn,t))throw Error('Unknown '+t);
+  need('(');let args=[];
+  do{
+   if(cell&&tokens[i+1]===':'){let a=tokens[i];i+=2;args.push(...cell(a,tokens[i++]))}
+   else args.push(expr())
+  }while(take(','));
+  need(')');return fn[t](...args)
+ }
+ function power(){let v=atom();if(take('^'))v=Math.pow(v,unary());return v}
+ function unary(){if(take('-'))return -unary();if(take('+'))return unary();return power()}
+ function term(){let a=unary();while(true){if(take('*'))a*=unary();else if(take('/'))a/=unary();else return a}}
+ function expr(){let a=term();while(true){if(take('+'))a+=term();else if(take('-'))a-=term();else return a}}
+ let v=expr();if(i!==tokens.length)throw Error('Unexpected '+tokens[i]);if(!Number.isFinite(v))throw Error('Undefined');return v
+}
+function pretty(n){return String(+n.toPrecision(12))}
+
+let prefs=read('prefs',{degree:false,log:[],fx:'sin(x)*2',gx:'x^2/5-2'}),scale=42,cx=0,cy=0,drag=null;
+const expr=$('expr'),graph=$('graph'),g=graph.getContext('2d');
+let snapshot=null;function save(){if(snapshot)return;if(write('prefs',prefs))note('Saved locally')}
+function historyView(){
+ $('log').textContent='';for(let [s,v] of prefs.log){let b=document.createElement('button');b.textContent=s+' = '+v;b.onclick=()=>{expr.value=s;expr.focus()};$('log').appendChild(b)}
+}
+function compute(){
+ try{let s=expr.value,v=pretty(evaluate(s,0,prefs.degree));$('result').textContent=v;prefs.log.unshift([s,v]);prefs.log.length=Math.min(25,prefs.log.length);historyView();save()}
+ catch(e){$('result').textContent=e.message}
+}
+const scheme=window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)');
+if(scheme && scheme.addEventListener)scheme.addEventListener('change',plot);
+function plot(){
+ const night=scheme && scheme.matches;
+ prefs.fx=$('fx').value;prefs.gx=$('gx').value;
+ g.fillStyle=night?'#111b28':'#fffef9';g.fillRect(0,0,600,398);
+ let ox=300-cx*scale,oy=199+cy*scale,step=Math.pow(2,Math.round(Math.log2(45/scale)));
+ g.font='12px Arial';g.fillStyle=night?'#b4c5db':'#384b5c';
+ function line(x,y,a,b,strong){g.beginPath();g.strokeStyle=night?(strong?'#8a9eb9':'#2a394f'):(strong?'#57687a':'#d7e3e5');g.lineWidth=strong?1.5:1;g.moveTo(x,y);g.lineTo(a,b);g.stroke()}
+ for(let i=Math.ceil(-ox/scale/step);i<=(600-ox)/scale/step;i++){let px=ox+i*step*scale;line(px,0,px,398,!i);g.fillText(''+i*step,px+4,Math.min(392,Math.max(14,oy+15)))}
+ for(let i=Math.ceil((oy-398)/scale/step);i<=oy/scale/step;i++){let py=oy-i*step*scale;line(0,py,600,py,!i);if(i)g.fillText(''+i*step,Math.max(4,Math.min(570,ox+6)),py-4)}
+ let problems=[];
+ [prefs.fx,prefs.gx].forEach((formula,k)=>{
+  if(!formula.trim())return;
+  g.beginPath();g.lineWidth=2.5;g.strokeStyle=night?(k?'#ff93a8':'#83c1ff'):(k?'#b53150':'#164bba');let prev=null,ok=false;
+  for(let px=0;px<=600;px++){
+   try{let y=oy-scale*evaluate(formula,(px-ox)/scale,prefs.degree);ok=true;
+   if(prev===null||Math.abs(y-prev)>400)g.moveTo(px,y);else g.lineTo(px,y);prev=y}catch(e){prev=null}
+  }
+  g.stroke();if(!ok)problems.push((k?'g':'f')+' has no values here')
+ });
+ $('status').textContent=problems.join(' · ')||'Drag to pan. Grid step '+step+'   ·   Use * for multiplication and ^ for powers.';
+ $('angle').textContent=prefs.degree?'Degrees':'Radians'
+}
+function insert(s){
+ let i=expr.selectionStart,j=expr.selectionEnd;
+ expr.value=expr.value.slice(0,i)+s+expr.value.slice(j);expr.focus();expr.setSelectionRange(i+s.length,i+s.length)
+}
+for(let s of ['sin','cos','tan','ln','log','sqrt','^','π','(',')','7','8','9','/','abs','4','5','6','*','exp','1','2','3','-','x','0','.','e','+','=']){
+ let b=document.createElement('button');b.textContent=s;if(!/^[.0-9]$/.test(s))b.className='op';
+ b.onclick=()=>s==='='?compute():insert(s.length>1?s+'(':s);$('keys').appendChild(b)
+}
+click('angle',()=>{prefs.degree=!prefs.degree;plot();save()});click('clear',()=>{expr.value='';$('result').textContent='0';expr.focus()});
+click('back',()=>{if(expr.selectionEnd===expr.selectionStart)expr.setSelectionRange(Math.max(0,expr.selectionStart-1),expr.selectionEnd);insert('')});
+click('send',()=>{$('fx').value=expr.value;plot();save()});click('plot',()=>{plot();save()});
+click('reset',()=>{cx=cy=0;scale=42;plot()});click('in',()=>{scale=Math.min(512,scale*2);plot()});click('out',()=>{scale=Math.max(2,scale/2);plot()});
+graph.onpointerdown=e=>{drag=[e.clientX,e.clientY,cx,cy];e.preventDefault()};
+document.onpointermove=e=>{if(drag){let factor=600/graph.getBoundingClientRect().width/scale;cx=drag[2]-(e.clientX-drag[0])*factor;cy=drag[3]+(e.clientY-drag[1])*factor;plot()}};
+document.onpointerup=document.onpointercancel=window.onblur=()=>drag=null;
+document.onkeydown=e=>{if(e.key==='Enter'){if(e.target===expr)compute();else{plot();save()}}};
+$('fx').value=prefs.fx;$('gx').value=prefs.gx;historyView();plot()
+
+click('example',()=>{
+ if(snapshot){[prefs,scale,cx,cy,expr.value,$('result').textContent]=snapshot;snapshot=null;$('example').textContent='Example';note('Your curves')}
+ else{snapshot=[{...prefs,log:prefs.log.slice(),fx:$('fx').value,gx:$('gx').value},scale,cx,cy,expr.value,$('result').textContent];prefs={degree:false,fx:'sin(x)*2',gx:'x^2/5-2',log:[]};scale=42;cx=cy=0;expr.value='sqrt(2)';compute();$('example').textContent='Return';note('Example')}
+ $('fx').value=prefs.fx;$('gx').value=prefs.gx;plot();historyView()
+})
+</script></body></html>

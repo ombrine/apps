@@ -1,0 +1,339 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Clay</title><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#17232e;color:#eff4f5;font:14px Arial,sans-serif;overflow:hidden;user-select:none}button,input,select{font:inherit;background:#304251;color:inherit;border:1px solid #425564;border-radius:7px;padding:8px;min-width:0}button,select{cursor:pointer}button:hover,select:hover{background:#46596b}button.on,.hot{background:#ffad80;color:#252f39;border-color:#ffc39d;font-weight:bold}button:disabled{opacity:.42;cursor:default}
+header,footer,.row{display:flex;align-items:center;gap:6px}header{height:60px;padding:0 15px;border-bottom:1px solid #42515f}strong{font:bold 26px Georgia;color:#ffb48c;margin-right:15px}header button{padding:8px 12px}.grow{flex:1}#saved{color:#8edfc7;margin-right:10px;font-size:12px}
+main{position:absolute;top:60px;bottom:81px;left:0;right:0;display:flex}aside{width:125px;background:#1f303e;padding:12px;overflow:auto}aside button{display:block;width:100%;margin-bottom:5px;text-align:left}h4{letter-spacing:1.6px;color:#a6bbc9;font-size:11px;margin:12px 0}#stage{flex:1;position:relative;overflow:hidden}canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}#views{position:absolute;left:12px;top:12px;display:flex;gap:3px;flex-wrap:wrap}#views button{background:#192c3ee8;border:0;font-size:13px}#views button:hover{background:#344b61}#views .on{color:#ffbc91}#status{position:absolute;left:12px;bottom:12px;font-size:13px;background:#142533de;border-radius:7px;padding:8px 12px;pointer-events:none}
+#props{width:265px;padding:10px 15px;border-left:1px solid #405461}#props input{width:100%;background:#162632}#props select{width:100%;margin:1px 0 8px}#props button{width:auto;text-align:center;flex:1;font-size:13px}label{display:block;margin:11px 0 5px;color:#c1d0d8;font-size:13px}.axis{flex:1;min-width:0;font-size:12px;color:#ffae91}.axis:nth-child(2){color:#91daba}.axis:nth-child(3){color:#94caff}.axis input{margin-top:4px;padding:7px 4px;color:#fff}hr{border:0;border-top:1px solid #405565;margin:15px 0}footer{position:absolute;bottom:0;height:81px;left:0;right:0;padding:0 18px;gap:15px}#colors{display:flex;gap:5px;flex-wrap:wrap}#colors button{width:30px;height:30px;border:1px solid #ffffff44}#colors .on{outline:2px solid white;outline-offset:2px}#hex{width:88px}#notice{position:absolute;bottom:15px;right:14px;background:#172d40;padding:10px;border-radius:8px;display:none}#help{position:fixed;left:20%;top:15%;width:60%;max-height:70%;overflow:auto;background:#182734;padding:25px;border:1px solid #8299a7;border-radius:15px;line-height:1.6;box-shadow:0 8px 48px #13233488;display:none}
+@media(max-width:1050px){#props{width:224px}#colors button{width:23px;height:23px}header button{padding:7px}#saved{display:none}aside{width:105px;padding:6px}}
+@media(max-width:940px){header{overflow:auto}#props{display:none;position:absolute;right:0;top:0;bottom:0}aside{width:92px}#colors{overflow:auto;height:56px}footer{padding:6px;gap:5px}#status{max-width:90%}#views{right:6px}}
+#strip{display:none;position:fixed;left:0;right:0;bottom:0;height:81px;background:#1f303e;align-items:center;padding:14px;gap:12px}#seek{width:32%}#caption{flex:1}body.playing main,body.playing header,body.playing footer{pointer-events:none}body.playing aside,body.playing header{opacity:.55}body.playing #views{display:none}</style>
+<header><strong>Clay</strong><button id="blank">New</button><button id="demo">Duck Hill</button><button id="watch">Replay</button><button id="open">Open</button><input id="file" type="file" accept=".scn,.txt" style="display:none"><button id="save" class="hot">Save .scn</button><button id="png">PNG</button><button id="obj">OBJ</button><div class="grow"></div><span id="saved"></span><button id="undo">Undo</button><button id="redo">Redo</button><button id="inspect">Details</button><button id="guide">?</button></header>
+<main><aside><h4>TOOLS</h4><div id="tools"></div><h4>ADD</h4><div id="shapes"></div></aside>
+<div id="stage"><canvas id="cv"></canvas><div id="views"></div><div id="status"></div><div id="notice"></div></div>
+<aside id="props"><h4 id="title"></h4><select id="objects" aria-label="Scene objects"></select><div id="fields"></div><hr><div class="row"><button id="copy">Duplicate</button><button id="remove">Delete</button></div><div class="row"><button id="focus">Frame</button><button id="all">Select all</button></div><hr><div class="row"><button id="grid">Grid</button><button id="sky">Paint sky</button></div></aside></main>
+<footer><h4>PAINT</h4><div id="colors"></div><input id="hex" aria-label="Hex colour" maxlength="7"><button id="apply">Apply</button></footer>
+<div id="strip"><button id="pause">Pause</button><input id="seek" aria-label="Demo step" type="range" min="1" max="147"><span id="caption"></span><button id="resume">Return</button></div><div id="help"><button id="close" style="float:right">Close</button><strong>Clay</strong><p>Click a shape to select it. Shift-click selects more. Choose a colour to paint your selection. Add a shape near the centre, then drag it into place.</p><p>Drag empty space to orbit. Middle drag or Alt-drag rotates the view. Shift-drag empty space to pan. Scroll to zoom. Use 1, 3 and 7 for front, right and top. Home frames everything.</p><p>G moves, R rotates, S scales. Drag with Shift to lift in Move mode. Hold Ctrl to snap. Use the details panel for exact values. D duplicates. Delete removes. Ctrl+Z undoes and Ctrl+Shift+Z redoes. Escape cancels a drag.</p><p>One local workspace autosaves. Save a .scn file to keep separate projects. PNG captures the view without guides. OBJ exports visible geometry with Y up.</p><p>Duck Hill uses the Duck on the Hill scene from Paint.</p></div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),cv=$('cv'),gl=cv.getContext('webgl',{antialias:true,preserveDrawingBuffer:true});
+let timer;
+function note(msg){$('notice').textContent=msg;$('notice').style.display='block';clearTimeout(timer);timer=setTimeout(()=>$('notice').style.display='none',3200)}
+window.onerror=m=>{note(String(m));$('status').textContent=String(m)};
+if(!gl)throw Error('WebGL is unavailable');
+const kinds=['cube','sphere','cylinder','cone','plane'],rad=Math.PI/180,{sin,cos}=Math,clamp=(n,a,b)=>Math.max(a,Math.min(b,n)),add=(a,b)=>a.map((v,i)=>v+b[i]),mul=(a,n)=>a.map(v=>v*n),sub=(a,b)=>add(a,mul(b,-1)),dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0),cross=([x,y,z],[a,b,c])=>[y*c-z*b,z*a-x*c,x*b-y*a],norm=a=>mul(a,1/(Math.hypot(...a)||1)),sum=(a,b,c)=>add(add(a,b),c),zero=()=>[0,0,0],round=n=>+n.toFixed(5);
+const demoText="(clay 2\n (view (target 0 0 0) (yaw 0) (pitch 8) (distance 9.18) (projection orthographic) (sky 65 168 244))\n (sphere (name \"Distant moor\") (location -4.9 5.1 -3.3) (rotation 0 4 0) (dimensions 14 5 3.55) (color 81 142 121))\n (sphere (name \"Far green ridge\") (location -5.8 3.35 -3.16) (rotation 0 7 0) (dimensions 11 4 3.6) (color 108 163 66))\n (sphere (name \"Eastern downs\") (location 6.3 3.9 -2.5) (rotation 0 -6 0) (dimensions 10 5 2.9) (color 148 197 55))\n (sphere (name \"Clover Hill\") (location 2.45 0 -4.12) (rotation 0 -3 0) (dimensions 19 12 6.12) (color 145 200 56))\n (sphere (name \"Grassy verge\") (location -4.8 -3.2 -4.5) (rotation 0 6 0) (dimensions 10 5.2 4.35) (color 96 172 71))\n (sphere (name \"Front meadow\") (location 4.5 -4.3 -4.5) (rotation 0 -6 0) (dimensions 13 4.2 4.45) (color 104 179 72))\n (sphere (name \"Cloud puff 1\") (location -5.7 3.2 1.66) (rotation 0 0 0) (dimensions 1.098 0.798 0.8555) (color 255 253 242))\n (sphere (name \"Cloud puff 2\") (location -5.2296 3.225 1.9624) (rotation 0 0 0) (dimensions 1.31 0.952 1.0205) (color 255 253 242))\n (sphere (name \"Cloud puff 3\") (location -4.4904 3.25 2.1864) (rotation 0 0 0) (dimensions 1.6567 1.204 1.2907) (color 255 253 242))\n (sphere (name \"Cloud puff 4\") (location -3.7288 3.275 1.8728) (rotation 0 0 0) (dimensions 1.1751 0.854 0.9155) (color 255 253 242))\n (sphere (name \"Cloud puff 5\") (location -3.236 3.3 1.6824) (rotation 0 0 0) (dimensions 0.7706 0.56 0.6003) (color 255 253 242))\n (sphere (name \"Cloud puff 6\") (location -4.58 3.325 1.6376) (rotation 0 0 0) (dimensions 2.0227 1.47 0.7526) (color 237 246 255))\n (sphere (name \"Cloud puff 1\") (location -1.82 4.2 2.64) (rotation 0 0 0) (dimensions 0.4216 0.3064 0.3284) (color 255 253 242))\n (sphere (name \"Cloud puff 2\") (location -1.6394 4.225 2.7561) (rotation 0 0 0) (dimensions 0.5029 0.3655 0.3918) (color 255 253 242))\n (sphere (name \"Cloud puff 3\") (location -1.3556 4.25 2.8421) (rotation 0 0 0) (dimensions 0.6361 0.4622 0.4955) (color 255 253 242))\n (sphere (name \"Cloud puff 4\") (location -1.0632 4.275 2.7217) (rotation 0 0 0) (dimensions 0.4512 0.3279 0.3515) (color 255 253 242))\n (sphere (name \"Cloud puff 5\") (location -0.874 4.3 2.6486) (rotation 0 0 0) (dimensions 0.2958 0.215 0.2305) (color 255 253 242))\n (sphere (name \"Cloud puff 6\") (location -1.39 4.325 2.6314) (rotation 0 0 0) (dimensions 0.7766 0.5644 0.289) (color 237 246 255))\n (sphere (name \"Cloud puff 1\") (location 3.82 4.5 1.34) (rotation 0 0 0) (dimensions 0.8137 0.5914 0.634) (color 255 253 242))\n (sphere (name \"Cloud puff 2\") (location 4.1686 4.525 1.5641) (rotation 0 0 0) (dimensions 0.9708 0.7055 0.7563) (color 255 253 242))\n (sphere (name \"Cloud puff 3\") (location 4.7164 4.55 1.7301) (rotation 0 0 0) (dimensions 1.2277 0.8922 0.9565) (color 255 253 242))\n (sphere (name \"Cloud puff 4\") (location 5.2808 4.575 1.4977) (rotation 0 0 0) (dimensions 0.8708 0.6329 0.6784) (color 255 253 242))\n (sphere (name \"Cloud puff 5\") (location 5.646 4.6 1.3566) (rotation 0 0 0) (dimensions 0.571 0.415 0.4449) (color 255 253 242))\n (sphere (name \"Cloud puff 6\") (location 4.65 4.625 1.3234) (rotation 0 0 0) (dimensions 1.499 1.0894 0.5578) (color 237 246 255))\n (sphere (name \"Cloud puff 1\") (location -5.59 2.85 0.16) (rotation 0 0 0) (dimensions 0.6667 0.4845 0.5194) (color 255 253 242))\n (sphere (name \"Cloud puff 2\") (location -5.3044 2.875 0.3436) (rotation 0 0 0) (dimensions 0.7953 0.578 0.6196) (color 255 253 242))\n (sphere (name \"Cloud puff 3\") (location -4.8556 2.9 0.4796) (rotation 0 0 0) (dimensions 1.0059 0.731 0.7836) (color 255 253 242))\n (sphere (name \"Cloud puff 4\") (location -4.3932 2.925 0.2892) (rotation 0 0 0) (dimensions 0.7135 0.5185 0.5558) (color 255 253 242))\n (sphere (name \"Cloud puff 5\") (location -4.094 2.95 0.1736) (rotation 0 0 0) (dimensions 0.4678 0.34 0.3645) (color 255 253 242))\n (sphere (name \"Cloud puff 6\") (location -4.91 2.975 0.1464) (rotation 0 0 0) (dimensions 1.2281 0.8925 0.457) (color 237 246 255))\n (sphere (name \"Vapour 1\") (location -2.43 2.16 -1.62) (rotation 0 0 0) (dimensions 0.51 0.42 0.74) (color 255 255 255))\n (sphere (name \"Vapour 2\") (location -2.4222 2.16 -1.3825) (rotation 0 0 0) (dimensions 0.4742 0.3942 0.7158) (color 255 237 224))\n (sphere (name \"Vapour 3\") (location -2.444 2.16 -1.145) (rotation 0 0 0) (dimensions 0.4383 0.3683 0.6917) (color 255 255 255))\n (sphere (name \"Vapour 4\") (location -2.4115 2.16 -0.9075) (rotation 0 0 0) (dimensions 0.4025 0.3425 0.6675) (color 255 237 224))\n (sphere (name \"Vapour 5\") (location -2.4515 2.16 -0.67) (rotation 0 0 0) (dimensions 0.3667 0.3167 0.6433) (color 255 255 255))\n (sphere (name \"Vapour 6\") (location -2.4072 2.16 -0.4325) (rotation 0 0 0) (dimensions 0.3308 0.2908 0.6192) (color 255 237 224))\n (sphere (name \"Vapour 7\") (location -2.4525 2.16 -0.195) (rotation 0 0 0) (dimensions 0.295 0.265 0.595) (color 255 255 255))\n (sphere (name \"Vapour 8\") (location -2.4091 2.16 0.0425) (rotation 0 0 0) (dimensions 0.2592 0.2392 0.5708) (color 255 237 224))\n (sphere (name \"Vapour 9\") (location -2.4481 2.16 0.28) (rotation 0 0 0) (dimensions 0.2233 0.2133 0.5467) (color 255 255 255))\n (sphere (name \"Vapour 10\") (location -2.4157 2.16 0.5175) (rotation 0 0 0) (dimensions 0.1875 0.1875 0.5225) (color 255 237 224))\n (sphere (name \"Vapour 11\") (location -2.4399 2.16 0.755) (rotation 0 0 0) (dimensions 0.1517 0.1617 0.4983) (color 255 255 255))\n (sphere (name \"Vapour 12\") (location -2.425 2.16 0.9925) (rotation 0 0 0) (dimensions 0.1158 0.1358 0.4742) (color 255 237 224))\n (sphere (name \"Vapour 13\") (location -2.43 2.16 1.23) (rotation 0 0 0) (dimensions 0.08 0.11 0.45) (color 255 255 255))\n (sphere (name \"Launch cloud 1\") (location -3.55 2.02 -1.58) (rotation 0 0 0) (dimensions 0.61 0.671 0.7015) (color 255 244 222))\n (sphere (name \"Launch cloud 2\") (location -3.03 2.02 -1.58) (rotation 0 0 0) (dimensions 0.81 0.891 0.9315) (color 255 244 222))\n (sphere (name \"Launch cloud 3\") (location -2.51 2.02 -1.58) (rotation 0 0 0) (dimensions 0.94 1.034 1.081) (color 255 244 222))\n (sphere (name \"Launch cloud 4\") (location -1.91 2.02 -1.58) (rotation 0 0 0) (dimensions 0.73 0.803 0.8395) (color 255 244 222))\n (sphere (name \"Launch cloud 5\") (location -1.49 2.02 -1.58) (rotation 0 0 0) (dimensions 0.5 0.55 0.575) (color 255 244 222))\n (cone (name \"Rocket flame\") (location -2.43 2.13 1.42) (rotation 0 180 0) (dimensions 0.155 0.16 0.44) (color 255 182 65))\n (cylinder (name \"Rocket hull\") (location -2.43 2.13 1.82) (rotation 0 0 0) (dimensions 0.2 0.2 0.55) (color 255 249 231))\n (cone (name \"Rocket nose\") (location -2.43 2.13 2.23) (rotation 0 0 0) (dimensions 0.2 0.2 0.29) (color 239 83 68))\n (sphere (name \"Porthole\") (location -2.43 2.04 1.96) (rotation 0 0 0) (dimensions 0.102 0.056 0.102) (color 33 80 121))\n (sphere (name \"Rocket fin\") (location -2.549 2.13 1.65) (rotation 0 25 0) (dimensions 0.105 0.087 0.295) (color 237 83 62))\n (sphere (name \"Rocket fin\") (location -2.311 2.13 1.65) (rotation 0 -25 0) (dimensions 0.105 0.087 0.295) (color 237 83 62))\n (sphere (name \"Meadow shadow\") (location 1.64 -0.47 -1.046) (rotation 0 -3 0) (dimensions 3.81 2.27 0.2) (color 83 124 41))\n (sphere (name \"Soft belly\") (location 1.4 0 -0.2) (rotation 0 -5 0) (dimensions 3.93 2.77 2.36) (color 255 204 24))\n (sphere (name \"Tail curl\") (location 2.93 0.18 0.34) (rotation 0 26 0) (dimensions 1.43 1.66 2.02) (color 255 209 38))\n (sphere (name \"Tail point\") (location 3.16 0.18 0.68) (rotation 0 15 0) (dimensions 0.82 0.88 1.31) (color 255 207 36))\n (sphere (name \"Neck\") (location 0.77 -0.05 0.69) (rotation 0 -3 0) (dimensions 1.87 1.97 1.49) (color 255 212 41))\n (sphere (name \"Round head\") (location 0.66 -0.31 1.52) (rotation 0 0 0) (dimensions 2.42 2.28 2.35) (color 255 218 46))\n (sphere (name \"Wing\") (location 2.08 -1.017 -0.015) (rotation 0 -14 0) (dimensions 2.03 0.905 1.24) (color 255 185 21))\n (sphere (name \"Folded wing\") (location 2.12 -1.155 0.044) (rotation 0 -14 0) (dimensions 1.88 0.7 1.11) (color 255 207 40))\n (sphere (name \"Wing tip\") (location 2.67 -1.0 0.286) (rotation 0 -28 0) (dimensions 0.897 0.62 0.635) (color 255 207 40))\n (sphere (name \"Wing\") (location 2.08 1.017 -0.015) (rotation 0 -14 0) (dimensions 2.03 0.905 1.24) (color 255 185 21))\n (sphere (name \"Folded wing\") (location 2.12 1.155 0.044) (rotation 0 -14 0) (dimensions 1.88 0.7 1.11) (color 255 207 40))\n (sphere (name \"Wing tip\") (location 2.67 1.0 0.286) (rotation 0 -28 0) (dimensions 0.897 0.62 0.635) (color 255 207 40))\n (sphere (name \"Lower bill\") (location 0.51 -1.51 1.038) (rotation 0 -2 0) (dimensions 0.84 0.89 0.26) (color 235 99 23))\n (sphere (name \"Smile\") (location 0.51 -1.64 1.2) (rotation 0 -2 0) (dimensions 0.92 0.67 0.4) (color 112 39 34))\n (sphere (name \"Tongue\") (location 0.51 -1.946 1.125) (rotation 0 0 0) (dimensions 0.43 0.12 0.135) (color 255 128 116))\n (sphere (name \"Upper bill\") (location 0.515 -1.6 1.385) (rotation 0 -2 0) (dimensions 1.23 0.99 0.32) (color 255 134 43))\n (sphere (name \"Bill bridge\") (location 0.515 -1.357 1.458) (rotation 0 -2 0) (dimensions 0.84 0.73 0.318) (color 255 134 43))\n (sphere (name \"Nostril\") (location 0.344 -1.627 1.54) (rotation 0 0 0) (dimensions 0.063 0.071 0.036) (color 201 76 28))\n (sphere (name \"Nostril\") (location 0.686 -1.627 1.54) (rotation 0 0 0) (dimensions 0.063 0.071 0.036) (color 201 76 28))\n (sphere (name \"Eye\") (location -0.022 -1.2043 1.824) (rotation 0 8 0) (dimensions 0.296 0.26 0.399) (color 33 35 65))\n (sphere (name \"Catchlight\") (location -0.061 -1.3193 1.899) (rotation 0 0 0) (dimensions 0.097 0.07 0.104) (color 255 255 255))\n (sphere (name \"Tiny glint\") (location 0.032 -1.3223 1.79) (rotation 0 0 0) (dimensions 0.042 0.034 0.045) (color 172 221 238))\n (sphere (name \"Eye\") (location 1.068 -1.3419 1.824) (rotation 0 -8 0) (dimensions 0.296 0.26 0.399) (color 33 35 65))\n (sphere (name \"Catchlight\") (location 1.029 -1.4569 1.899) (rotation 0 0 0) (dimensions 0.097 0.07 0.104) (color 255 255 255))\n (sphere (name \"Tiny glint\") (location 1.122 -1.4599 1.79) (rotation 0 0 0) (dimensions 0.042 0.034 0.045) (color 172 221 238))\n (cone (name \"Grass blade\") (location -3.1247 -2.1 -1.8897) (rotation 0 -31 0) (dimensions 0.1028 0.0903 0.3354) (color 69 137 59))\n (cone (name \"Grass blade\") (location -3.0 -2.1 -1.8897) (rotation 0 0 0) (dimensions 0.1028 0.0903 0.43) (color 184 220 60))\n (cone (name \"Grass blade\") (location -2.8753 -2.1 -1.8897) (rotation 0 31 0) (dimensions 0.1028 0.0903 0.3354) (color 69 137 59))\n (cone (name \"Grass blade\") (location -1.9357 -2 -1.5707) (rotation 0 -31 0) (dimensions 0.0789 0.0693 0.2574) (color 69 137 59))\n (cone (name \"Grass blade\") (location -1.84 -2 -1.5707) (rotation 0 0 0) (dimensions 0.0789 0.0693 0.33) (color 184 220 60))\n (cone (name \"Grass blade\") (location -1.7443 -2 -1.5707) (rotation 0 31 0) (dimensions 0.0789 0.0693 0.2574) (color 69 137 59))\n (cone (name \"Grass blade\") (location -0.7199 -1.74 -1.3849) (rotation 0 -31 0) (dimensions 0.0741 0.0651 0.2418) (color 69 137 59))\n (cone (name \"Grass blade\") (location -0.63 -1.74 -1.3849) (rotation 0 0 0) (dimensions 0.0741 0.0651 0.31) (color 184 220 60))\n (cone (name \"Grass blade\") (location -0.5401 -1.74 -1.3849) (rotation 0 31 0) (dimensions 0.0741 0.0651 0.2418) (color 69 137 59))\n (cone (name \"Grass blade\") (location 0.1292 -3.43 -1.8508) (rotation 0 -31 0) (dimensions 0.1243 0.1092 0.4056) (color 69 137 59))\n (cone (name \"Grass blade\") (location 0.28 -3.43 -1.8508) (rotation 0 0 0) (dimensions 0.1243 0.1092 0.52) (color 184 220 60))\n (cone (name \"Grass blade\") (location 0.4308 -3.43 -1.8508) (rotation 0 31 0) (dimensions 0.1243 0.1092 0.4056) (color 69 137 59))\n (cone (name \"Grass blade\") (location 2.8285 -2.29 -1.2865) (rotation 0 -31 0) (dimensions 0.0836 0.0735 0.273) (color 69 137 59))\n (cone (name \"Grass blade\") (location 2.93 -2.29 -1.2865) (rotation 0 0 0) (dimensions 0.0836 0.0735 0.35) (color 184 220 60))\n (cone (name \"Grass blade\") (location 3.0315 -2.29 -1.2865) (rotation 0 31 0) (dimensions 0.0836 0.0735 0.273) (color 69 137 59))\n (cone (name \"Grass blade\") (location 3.9821 -2.64 -1.2929) (rotation 0 -31 0) (dimensions 0.1219 0.1071 0.3978) (color 69 137 59))\n (cone (name \"Grass blade\") (location 4.13 -2.64 -1.2929) (rotation 0 0 0) (dimensions 0.1219 0.1071 0.51) (color 184 220 60))\n (cone (name \"Grass blade\") (location 4.2779 -2.64 -1.2929) (rotation 0 31 0) (dimensions 0.1219 0.1071 0.3978) (color 69 137 59))\n (cone (name \"Grass blade\") (location 1.5956 -4.45 -2.1744) (rotation 0 -31 0) (dimensions 0.086 0.0756 0.2808) (color 69 137 59))\n (cone (name \"Grass blade\") (location 1.7 -4.45 -2.1744) (rotation 0 0 0) (dimensions 0.086 0.0756 0.36) (color 184 220 60))\n (cone (name \"Grass blade\") (location 1.8044 -4.45 -2.1744) (rotation 0 31 0) (dimensions 0.086 0.0756 0.2808) (color 69 137 59))\n (cone (name \"Grass blade\") (location -2.1563 -3.94 -2.6413) (rotation 0 -31 0) (dimensions 0.1123 0.0987 0.3666) (color 69 137 59))\n (cone (name \"Grass blade\") (location -2.02 -3.94 -2.6413) (rotation 0 0 0) (dimensions 0.1123 0.0987 0.47) (color 184 220 60))\n (cone (name \"Grass blade\") (location -1.8837 -3.94 -2.6413) (rotation 0 31 0) (dimensions 0.1123 0.0987 0.3666) (color 69 137 59))\n (cone (name \"Grass blade\") (location -4.7421 -2.37 -2.1571) (rotation 0 -31 0) (dimensions 0.1171 0.1029 0.3822) (color 69 137 59))\n (cone (name \"Grass blade\") (location -4.6 -2.37 -2.1571) (rotation 0 0 0) (dimensions 0.1171 0.1029 0.49) (color 184 220 60))\n (cone (name \"Grass blade\") (location -4.4579 -2.37 -2.1571) (rotation 0 31 0) (dimensions 0.1171 0.1029 0.3822) (color 69 137 59))\n (cylinder (name \"Daisy stem\") (location -1.32 -2 -1.5028) (rotation 0 0 0) (dimensions 0.0384 0.0352 0.5088) (color 69 136 57))\n (sphere (name \"Petal\") (location -1.32 -2 -1.1028) (rotation 0 0.0 0) (dimensions 0.144 0.0832 0.2176) (color 255 252 239))\n (sphere (name \"Petal\") (location -1.2074 -2 -1.1846) (rotation 0 72.0 0) (dimensions 0.144 0.0832 0.2176) (color 255 252 239))\n (sphere (name \"Petal\") (location -1.2504 -2 -1.317) (rotation 0 144.0 0) (dimensions 0.144 0.0832 0.2176) (color 255 252 239))\n (sphere (name \"Petal\") (location -1.3896 -2 -1.317) (rotation 0 216.0 0) (dimensions 0.144 0.0832 0.2176) (color 255 252 239))\n (sphere (name \"Petal\") (location -1.4326 -2 -1.1846) (rotation 0 288.0 0) (dimensions 0.144 0.0832 0.2176) (color 255 252 239))\n (sphere (name \"Daisy heart\") (location -1.32 -2.0432 -1.2212) (rotation 0 0 0) (dimensions 0.1792 0.0768 0.1696) (color 255 176 35))\n (cylinder (name \"Daisy stem\") (location -1.71 -2.4 -1.6834) (rotation 0 0 0) (dimensions 0.0252 0.0231 0.3339) (color 69 136 57))\n (sphere (name \"Petal\") (location -1.71 -2.4 -1.4209) (rotation 0 0.0 0) (dimensions 0.0945 0.0546 0.1428) (color 255 186 186))\n (sphere (name \"Petal\") (location -1.6361 -2.4 -1.4746) (rotation 0 72.0 0) (dimensions 0.0945 0.0546 0.1428) (color 255 186 186))\n (sphere (name \"Petal\") (location -1.6643 -2.4 -1.5615) (rotation 0 144.0 0) (dimensions 0.0945 0.0546 0.1428) (color 255 186 186))\n (sphere (name \"Petal\") (location -1.7557 -2.4 -1.5615) (rotation 0 216.0 0) (dimensions 0.0945 0.0546 0.1428) (color 255 186 186))\n (sphere (name \"Petal\") (location -1.7839 -2.4 -1.4746) (rotation 0 288.0 0) (dimensions 0.0945 0.0546 0.1428) (color 255 186 186))\n (sphere (name \"Daisy heart\") (location -1.71 -2.4284 -1.4986) (rotation 0 0 0) (dimensions 0.1176 0.0504 0.1113) (color 255 176 35))\n (cylinder (name \"Daisy stem\") (location 3.62 -2.19 -1.182) (rotation 0 0 0) (dimensions 0.036 0.033 0.477) (color 69 136 57))\n (sphere (name \"Petal\") (location 3.62 -2.19 -0.807) (rotation 0 0.0 0) (dimensions 0.135 0.078 0.204) (color 255 252 239))\n (sphere (name \"Petal\") (location 3.7256 -2.19 -0.8837) (rotation 0 72.0 0) (dimensions 0.135 0.078 0.204) (color 255 252 239))\n (sphere (name \"Petal\") (location 3.6852 -2.19 -1.0078) (rotation 0 144.0 0) (dimensions 0.135 0.078 0.204) (color 255 252 239))\n (sphere (name \"Petal\") (location 3.5548 -2.19 -1.0078) (rotation 0 216.0 0) (dimensions 0.135 0.078 0.204) (color 255 252 239))\n (sphere (name \"Petal\") (location 3.5144 -2.19 -0.8837) (rotation 0 288.0 0) (dimensions 0.135 0.078 0.204) (color 255 252 239))\n (sphere (name \"Daisy heart\") (location 3.62 -2.2305 -0.918) (rotation 0 0 0) (dimensions 0.168 0.072 0.159) (color 255 176 35))\n (cylinder (name \"Daisy stem\") (location 0.86 -4.4 -2.1998) (rotation 0 0 0) (dimensions 0.0444 0.0407 0.5883) (color 69 136 57))\n (sphere (name \"Petal\") (location 0.86 -4.4 -1.7373) (rotation 0 0.0 0) (dimensions 0.1665 0.0962 0.2516) (color 255 249 237))\n (sphere (name \"Petal\") (location 0.9902 -4.4 -1.8319) (rotation 0 72.0 0) (dimensions 0.1665 0.0962 0.2516) (color 255 249 237))\n (sphere (name \"Petal\") (location 0.9405 -4.4 -1.985) (rotation 0 144.0 0) (dimensions 0.1665 0.0962 0.2516) (color 255 249 237))\n (sphere (name \"Petal\") (location 0.7795 -4.4 -1.985) (rotation 0 216.0 0) (dimensions 0.1665 0.0962 0.2516) (color 255 249 237))\n (sphere (name \"Petal\") (location 0.7298 -4.4 -1.8319) (rotation 0 288.0 0) (dimensions 0.1665 0.0962 0.2516) (color 255 249 237))\n (sphere (name \"Daisy heart\") (location 0.86 -4.45 -1.8742) (rotation 0 0 0) (dimensions 0.2072 0.0888 0.1961) (color 255 176 35))\n (cylinder (name \"Daisy stem\") (location -3.85 -3 -2.2228) (rotation 0 0 0) (dimensions 0.0384 0.0352 0.5088) (color 69 136 57))\n (sphere (name \"Petal\") (location -3.85 -3 -1.8228) (rotation 0 0.0 0) (dimensions 0.144 0.0832 0.2176) (color 255 158 163))\n (sphere (name \"Petal\") (location -3.7374 -3 -1.9046) (rotation 0 72.0 0) (dimensions 0.144 0.0832 0.2176) (color 255 158 163))\n (sphere (name \"Petal\") (location -3.7804 -3 -2.037) (rotation 0 144.0 0) (dimensions 0.144 0.0832 0.2176) (color 255 158 163))\n (sphere (name \"Petal\") (location -3.9196 -3 -2.037) (rotation 0 216.0 0) (dimensions 0.144 0.0832 0.2176) (color 255 158 163))\n (sphere (name \"Petal\") (location -3.9626 -3 -1.9046) (rotation 0 288.0 0) (dimensions 0.144 0.0832 0.2176) (color 255 158 163))\n (sphere (name \"Daisy heart\") (location -3.85 -3.0432 -1.9412) (rotation 0 0 0) (dimensions 0.1792 0.0768 0.1696) (color 255 176 35)))";
+const steps=[["Roll out the hills", ""], ["Distant moor", "(sphere (name \"Distant moor\") (location -4.9 5.1 -3.3) (rotation 0 4 0) (dimensions 14 5 3.55) (color 81 142 121))"], ["Far green ridge", "(sphere (name \"Far green ridge\") (location -5.8 3.35 -3.16) (rotation 0 7 0) (dimensions 11 4 3.6) (color 108 163 66))"], ["Eastern downs", "(sphere (name \"Eastern downs\") (location 6.3 3.9 -2.5) (rotation 0 -6 0) (dimensions 10 5 2.9) (color 148 197 55))"], ["Clover Hill", "(sphere (name \"Clover Hill\") (location 2.45 0 -4.12) (rotation 0 -3 0) (dimensions 19 12 6.12) (color 145 200 56))"], ["Grassy verge", "(sphere (name \"Grassy verge\") (location -4.8 -3.2 -4.5) (rotation 0 6 0) (dimensions 10 5.2 4.35) (color 96 172 71))"], ["Front meadow", "(sphere (name \"Front meadow\") (location 4.5 -4.3 -4.5) (rotation 0 -6 0) (dimensions 13 4.2 4.45) (color 104 179 72))"], ["Build the clouds from soft tufts", ""], ["Cloud puff 1", "(sphere (name \"Cloud puff 1\") (location -5.7 3.2 1.66) (rotation 0 0 0) (dimensions 1.098 0.798 0.8555) (color 255 253 242))"], ["Cloud puff 2", "(sphere (name \"Cloud puff 2\") (location -5.2296 3.225 1.9624) (rotation 0 0 0) (dimensions 1.31 0.952 1.0205) (color 255 253 242))"], ["Cloud puff 3", "(sphere (name \"Cloud puff 3\") (location -4.4904 3.25 2.1864) (rotation 0 0 0) (dimensions 1.6567 1.204 1.2907) (color 255 253 242))"], ["Cloud puff 4", "(sphere (name \"Cloud puff 4\") (location -3.7288 3.275 1.8728) (rotation 0 0 0) (dimensions 1.1751 0.854 0.9155) (color 255 253 242))"], ["Cloud puff 5", "(sphere (name \"Cloud puff 5\") (location -3.236 3.3 1.6824) (rotation 0 0 0) (dimensions 0.7706 0.56 0.6003) (color 255 253 242))"], ["Cloud puff 6", "(sphere (name \"Cloud puff 6\") (location -4.58 3.325 1.6376) (rotation 0 0 0) (dimensions 2.0227 1.47 0.7526) (color 237 246 255))"], ["Cloud puff 1", "(sphere (name \"Cloud puff 1\") (location -1.82 4.2 2.64) (rotation 0 0 0) (dimensions 0.4216 0.3064 0.3284) (color 255 253 242))"], ["Cloud puff 2", "(sphere (name \"Cloud puff 2\") (location -1.6394 4.225 2.7561) (rotation 0 0 0) (dimensions 0.5029 0.3655 0.3918) (color 255 253 242))"], ["Cloud puff 3", "(sphere (name \"Cloud puff 3\") (location -1.3556 4.25 2.8421) (rotation 0 0 0) (dimensions 0.6361 0.4622 0.4955) (color 255 253 242))"], ["Cloud puff 4", "(sphere (name \"Cloud puff 4\") (location -1.0632 4.275 2.7217) (rotation 0 0 0) (dimensions 0.4512 0.3279 0.3515) (color 255 253 242))"], ["Cloud puff 5", "(sphere (name \"Cloud puff 5\") (location -0.874 4.3 2.6486) (rotation 0 0 0) (dimensions 0.2958 0.215 0.2305) (color 255 253 242))"], ["Cloud puff 6", "(sphere (name \"Cloud puff 6\") (location -1.39 4.325 2.6314) (rotation 0 0 0) (dimensions 0.7766 0.5644 0.289) (color 237 246 255))"], ["Cloud puff 1", "(sphere (name \"Cloud puff 1\") (location 3.82 4.5 1.34) (rotation 0 0 0) (dimensions 0.8137 0.5914 0.634) (color 255 253 242))"], ["Cloud puff 2", "(sphere (name \"Cloud puff 2\") (location 4.1686 4.525 1.5641) (rotation 0 0 0) (dimensions 0.9708 0.7055 0.7563) (color 255 253 242))"], ["Cloud puff 3", "(sphere (name \"Cloud puff 3\") (location 4.7164 4.55 1.7301) (rotation 0 0 0) (dimensions 1.2277 0.8922 0.9565) (color 255 253 242))"], ["Cloud puff 4", "(sphere (name \"Cloud puff 4\") (location 5.2808 4.575 1.4977) (rotation 0 0 0) (dimensions 0.8708 0.6329 0.6784) (color 255 253 242))"], ["Cloud puff 5", "(sphere (name \"Cloud puff 5\") (location 5.646 4.6 1.3566) (rotation 0 0 0) (dimensions 0.571 0.415 0.4449) (color 255 253 242))"], ["Cloud puff 6", "(sphere (name \"Cloud puff 6\") (location 4.65 4.625 1.3234) (rotation 0 0 0) (dimensions 1.499 1.0894 0.5578) (color 237 246 255))"], ["Cloud puff 1", "(sphere (name \"Cloud puff 1\") (location -5.59 2.85 0.16) (rotation 0 0 0) (dimensions 0.6667 0.4845 0.5194) (color 255 253 242))"], ["Cloud puff 2", "(sphere (name \"Cloud puff 2\") (location -5.3044 2.875 0.3436) (rotation 0 0 0) (dimensions 0.7953 0.578 0.6196) (color 255 253 242))"], ["Cloud puff 3", "(sphere (name \"Cloud puff 3\") (location -4.8556 2.9 0.4796) (rotation 0 0 0) (dimensions 1.0059 0.731 0.7836) (color 255 253 242))"], ["Cloud puff 4", "(sphere (name \"Cloud puff 4\") (location -4.3932 2.925 0.2892) (rotation 0 0 0) (dimensions 0.7135 0.5185 0.5558) (color 255 253 242))"], ["Cloud puff 5", "(sphere (name \"Cloud puff 5\") (location -4.094 2.95 0.1736) (rotation 0 0 0) (dimensions 0.4678 0.34 0.3645) (color 255 253 242))"], ["Cloud puff 6", "(sphere (name \"Cloud puff 6\") (location -4.91 2.975 0.1464) (rotation 0 0 0) (dimensions 1.2281 0.8925 0.457) (color 237 246 255))"], ["Launch a little rocket", ""], ["Vapour 1", "(sphere (name \"Vapour 1\") (location -2.43 2.16 -1.62) (rotation 0 0 0) (dimensions 0.51 0.42 0.74) (color 255 255 255))"], ["Vapour 2", "(sphere (name \"Vapour 2\") (location -2.4222 2.16 -1.3825) (rotation 0 0 0) (dimensions 0.4742 0.3942 0.7158) (color 255 237 224))"], ["Vapour 3", "(sphere (name \"Vapour 3\") (location -2.444 2.16 -1.145) (rotation 0 0 0) (dimensions 0.4383 0.3683 0.6917) (color 255 255 255))"], ["Vapour 4", "(sphere (name \"Vapour 4\") (location -2.4115 2.16 -0.9075) (rotation 0 0 0) (dimensions 0.4025 0.3425 0.6675) (color 255 237 224))"], ["Vapour 5", "(sphere (name \"Vapour 5\") (location -2.4515 2.16 -0.67) (rotation 0 0 0) (dimensions 0.3667 0.3167 0.6433) (color 255 255 255))"], ["Vapour 6", "(sphere (name \"Vapour 6\") (location -2.4072 2.16 -0.4325) (rotation 0 0 0) (dimensions 0.3308 0.2908 0.6192) (color 255 237 224))"], ["Vapour 7", "(sphere (name \"Vapour 7\") (location -2.4525 2.16 -0.195) (rotation 0 0 0) (dimensions 0.295 0.265 0.595) (color 255 255 255))"], ["Vapour 8", "(sphere (name \"Vapour 8\") (location -2.4091 2.16 0.0425) (rotation 0 0 0) (dimensions 0.2592 0.2392 0.5708) (color 255 237 224))"], ["Vapour 9", "(sphere (name \"Vapour 9\") (location -2.4481 2.16 0.28) (rotation 0 0 0) (dimensions 0.2233 0.2133 0.5467) (color 255 255 255))"], ["Vapour 10", "(sphere (name \"Vapour 10\") (location -2.4157 2.16 0.5175) (rotation 0 0 0) (dimensions 0.1875 0.1875 0.5225) (color 255 237 224))"], ["Vapour 11", "(sphere (name \"Vapour 11\") (location -2.4399 2.16 0.755) (rotation 0 0 0) (dimensions 0.1517 0.1617 0.4983) (color 255 255 255))"], ["Vapour 12", "(sphere (name \"Vapour 12\") (location -2.425 2.16 0.9925) (rotation 0 0 0) (dimensions 0.1158 0.1358 0.4742) (color 255 237 224))"], ["Vapour 13", "(sphere (name \"Vapour 13\") (location -2.43 2.16 1.23) (rotation 0 0 0) (dimensions 0.08 0.11 0.45) (color 255 255 255))"], ["Launch cloud 1", "(sphere (name \"Launch cloud 1\") (location -3.55 2.02 -1.58) (rotation 0 0 0) (dimensions 0.61 0.671 0.7015) (color 255 244 222))"], ["Launch cloud 2", "(sphere (name \"Launch cloud 2\") (location -3.03 2.02 -1.58) (rotation 0 0 0) (dimensions 0.81 0.891 0.9315) (color 255 244 222))"], ["Launch cloud 3", "(sphere (name \"Launch cloud 3\") (location -2.51 2.02 -1.58) (rotation 0 0 0) (dimensions 0.94 1.034 1.081) (color 255 244 222))"], ["Launch cloud 4", "(sphere (name \"Launch cloud 4\") (location -1.91 2.02 -1.58) (rotation 0 0 0) (dimensions 0.73 0.803 0.8395) (color 255 244 222))"], ["Launch cloud 5", "(sphere (name \"Launch cloud 5\") (location -1.49 2.02 -1.58) (rotation 0 0 0) (dimensions 0.5 0.55 0.575) (color 255 244 222))"], ["Rocket flame", "(cone (name \"Rocket flame\") (location -2.43 2.13 1.42) (rotation 0 180 0) (dimensions 0.155 0.16 0.44) (color 255 182 65))"], ["Rocket hull", "(cylinder (name \"Rocket hull\") (location -2.43 2.13 1.82) (rotation 0 0 0) (dimensions 0.2 0.2 0.55) (color 255 249 231))"], ["Rocket nose", "(cone (name \"Rocket nose\") (location -2.43 2.13 2.23) (rotation 0 0 0) (dimensions 0.2 0.2 0.29) (color 239 83 68))"], ["Porthole", "(sphere (name \"Porthole\") (location -2.43 2.04 1.96) (rotation 0 0 0) (dimensions 0.102 0.056 0.102) (color 33 80 121))"], ["Rocket fin", "(sphere (name \"Rocket fin\") (location -2.549 2.13 1.65) (rotation 0 25 0) (dimensions 0.105 0.087 0.295) (color 237 83 62))"], ["Rocket fin", "(sphere (name \"Rocket fin\") (location -2.311 2.13 1.65) (rotation 0 -25 0) (dimensions 0.105 0.087 0.295) (color 237 83 62))"], ["Sculpt the duck", ""], ["Meadow shadow", "(sphere (name \"Meadow shadow\") (location 1.64 -0.47 -1.046) (rotation 0 -3 0) (dimensions 3.81 2.27 0.2) (color 83 124 41))"], ["Soft belly", "(sphere (name \"Soft belly\") (location 1.4 0 -0.2) (rotation 0 -5 0) (dimensions 3.93 2.77 2.36) (color 255 204 24))"], ["Tail curl", "(sphere (name \"Tail curl\") (location 2.93 0.18 0.34) (rotation 0 26 0) (dimensions 1.43 1.66 2.02) (color 255 209 38))"], ["Tail point", "(sphere (name \"Tail point\") (location 3.16 0.18 0.68) (rotation 0 15 0) (dimensions 0.82 0.88 1.31) (color 255 207 36))"], ["Neck", "(sphere (name \"Neck\") (location 0.77 -0.05 0.69) (rotation 0 -3 0) (dimensions 1.87 1.97 1.49) (color 255 212 41))"], ["Round head", "(sphere (name \"Round head\") (location 0.66 -0.31 1.52) (rotation 0 0 0) (dimensions 2.42 2.28 2.35) (color 255 218 46))"], ["Wing", "(sphere (name \"Wing\") (location 2.08 -1.017 -0.015) (rotation 0 -14 0) (dimensions 2.03 0.905 1.24) (color 255 185 21))"], ["Folded wing", "(sphere (name \"Folded wing\") (location 2.12 -1.155 0.044) (rotation 0 -14 0) (dimensions 1.88 0.7 1.11) (color 255 207 40))"], ["Wing tip", "(sphere (name \"Wing tip\") (location 2.67 -1.0 0.286) (rotation 0 -28 0) (dimensions 0.897 0.62 0.635) (color 255 207 40))"], ["Wing", "(sphere (name \"Wing\") (location 2.08 1.017 -0.015) (rotation 0 -14 0) (dimensions 2.03 0.905 1.24) (color 255 185 21))"], ["Folded wing", "(sphere (name \"Folded wing\") (location 2.12 1.155 0.044) (rotation 0 -14 0) (dimensions 1.88 0.7 1.11) (color 255 207 40))"], ["Wing tip", "(sphere (name \"Wing tip\") (location 2.67 1.0 0.286) (rotation 0 -28 0) (dimensions 0.897 0.62 0.635) (color 255 207 40))"], ["Give the duck a smile", ""], ["Lower bill", "(sphere (name \"Lower bill\") (location 0.51 -1.51 1.038) (rotation 0 -2 0) (dimensions 0.84 0.89 0.26) (color 235 99 23))"], ["Smile", "(sphere (name \"Smile\") (location 0.51 -1.64 1.2) (rotation 0 -2 0) (dimensions 0.92 0.67 0.4) (color 112 39 34))"], ["Tongue", "(sphere (name \"Tongue\") (location 0.51 -1.946 1.125) (rotation 0 0 0) (dimensions 0.43 0.12 0.135) (color 255 128 116))"], ["Upper bill", "(sphere (name \"Upper bill\") (location 0.515 -1.6 1.385) (rotation 0 -2 0) (dimensions 1.23 0.99 0.32) (color 255 134 43))"], ["Bill bridge", "(sphere (name \"Bill bridge\") (location 0.515 -1.357 1.458) (rotation 0 -2 0) (dimensions 0.84 0.73 0.318) (color 255 134 43))"], ["Nostril", "(sphere (name \"Nostril\") (location 0.344 -1.627 1.54) (rotation 0 0 0) (dimensions 0.063 0.071 0.036) (color 201 76 28))"], ["Nostril", "(sphere (name \"Nostril\") (location 0.686 -1.627 1.54) (rotation 0 0 0) (dimensions 0.063 0.071 0.036) (color 201 76 28))"], ["Eye", "(sphere (name \"Eye\") (location -0.022 -1.2043 1.824) (rotation 0 8 0) (dimensions 0.296 0.26 0.399) (color 33 35 65))"], ["Catchlight", "(sphere (name \"Catchlight\") (location -0.061 -1.3193 1.899) (rotation 0 0 0) (dimensions 0.097 0.07 0.104) (color 255 255 255))"], ["Tiny glint", "(sphere (name \"Tiny glint\") (location 0.032 -1.3223 1.79) (rotation 0 0 0) (dimensions 0.042 0.034 0.045) (color 172 221 238))"], ["Eye", "(sphere (name \"Eye\") (location 1.068 -1.3419 1.824) (rotation 0 -8 0) (dimensions 0.296 0.26 0.399) (color 33 35 65))"], ["Catchlight", "(sphere (name \"Catchlight\") (location 1.029 -1.4569 1.899) (rotation 0 0 0) (dimensions 0.097 0.07 0.104) (color 255 255 255))"], ["Tiny glint", "(sphere (name \"Tiny glint\") (location 1.122 -1.4599 1.79) (rotation 0 0 0) (dimensions 0.042 0.034 0.045) (color 172 221 238))"], ["Plant daisies and wild grass", ""], ["Grass blade", "(cone (name \"Grass blade\") (location -3.1247 -2.1 -1.8897) (rotation 0 -31 0) (dimensions 0.1028 0.0903 0.3354) (color 69 137 59))"], ["Grass blade", "(cone (name \"Grass blade\") (location -3.0 -2.1 -1.8897) (rotation 0 0 0) (dimensions 0.1028 0.0903 0.43) (color 184 220 60))"], ["Grass blade", "(cone (name \"Grass blade\") (location -2.8753 -2.1 -1.8897) (rotation 0 31 0) (dimensions 0.1028 0.0903 0.3354) (color 69 137 59))"], ["Grass blade", "(cone (name \"Grass blade\") (location -1.9357 -2 -1.5707) (rotation 0 -31 0) (dimensions 0.0789 0.0693 0.2574) (color 69 137 59))"], ["Grass blade", "(cone (name \"Grass blade\") (location -1.84 -2 -1.5707) (rotation 0 0 0) (dimensions 0.0789 0.0693 0.33) (color 184 220 60))"], ["Grass blade", "(cone (name \"Grass blade\") (location -1.7443 -2 -1.5707) (rotation 0 31 0) (dimensions 0.0789 0.0693 0.2574) (color 69 137 59))"], ["Grass blade", "(cone (name \"Grass blade\") (location -0.7199 -1.74 -1.3849) (rotation 0 -31 0) (dimensions 0.0741 0.0651 0.2418) (color 69 137 59))"], ["Grass blade", "(cone (name \"Grass blade\") (location -0.63 -1.74 -1.3849) (rotation 0 0 0) (dimensions 0.0741 0.0651 0.31) (color 184 220 60))"], ["Grass blade", "(cone (name \"Grass blade\") (location -0.5401 -1.74 -1.3849) (rotation 0 31 0) (dimensions 0.0741 0.0651 0.2418) (color 69 137 59))"], ["Grass blade", "(cone (name \"Grass blade\") (location 0.1292 -3.43 -1.8508) (rotation 0 -31 0) (dimensions 0.1243 0.1092 0.4056) (color 69 137 59))"], ["Grass blade", "(cone (name \"Grass blade\") (location 0.28 -3.43 -1.8508) (rotation 0 0 0) (dimensions 0.1243 0.1092 0.52) (color 184 220 60))"], ["Grass blade", "(cone (name \"Grass blade\") (location 0.4308 -3.43 -1.8508) (rotation 0 31 0) (dimensions 0.1243 0.1092 0.4056) (color 69 137 59))"], ["Grass blade", "(cone (name \"Grass blade\") (location 2.8285 -2.29 -1.2865) (rotation 0 -31 0) (dimensions 0.0836 0.0735 0.273) (color 69 137 59))"], ["Grass blade", "(cone (name \"Grass blade\") (location 2.93 -2.29 -1.2865) (rotation 0 0 0) (dimensions 0.0836 0.0735 0.35) (color 184 220 60))"], ["Grass blade", "(cone (name \"Grass blade\") (location 3.0315 -2.29 -1.2865) (rotation 0 31 0) (dimensions 0.0836 0.0735 0.273) (color 69 137 59))"], ["Grass blade", "(cone (name \"Grass blade\") (location 3.9821 -2.64 -1.2929) (rotation 0 -31 0) (dimensions 0.1219 0.1071 0.3978) (color 69 137 59))"], ["Grass blade", "(cone (name \"Grass blade\") (location 4.13 -2.64 -1.2929) (rotation 0 0 0) (dimensions 0.1219 0.1071 0.51) (color 184 220 60))"], ["Grass blade", "(cone (name \"Grass blade\") (location 4.2779 -2.64 -1.2929) (rotation 0 31 0) (dimensions 0.1219 0.1071 0.3978) (color 69 137 59))"], ["Grass blade", "(cone (name \"Grass blade\") (location 1.5956 -4.45 -2.1744) (rotation 0 -31 0) (dimensions 0.086 0.0756 0.2808) (color 69 137 59))"], ["Grass blade", "(cone (name \"Grass blade\") (location 1.7 -4.45 -2.1744) (rotation 0 0 0) (dimensions 0.086 0.0756 0.36) (color 184 220 60))"], ["Grass blade", "(cone (name \"Grass blade\") (location 1.8044 -4.45 -2.1744) (rotation 0 31 0) (dimensions 0.086 0.0756 0.2808) (color 69 137 59))"], ["Grass blade", "(cone (name \"Grass blade\") (location -2.1563 -3.94 -2.6413) (rotation 0 -31 0) (dimensions 0.1123 0.0987 0.3666) (color 69 137 59))"], ["Grass blade", "(cone (name \"Grass blade\") (location -2.02 -3.94 -2.6413) (rotation 0 0 0) (dimensions 0.1123 0.0987 0.47) (color 184 220 60))"], ["Grass blade", "(cone (name \"Grass blade\") (location -1.8837 -3.94 -2.6413) (rotation 0 31 0) (dimensions 0.1123 0.0987 0.3666) (color 69 137 59))"], ["Grass blade", "(cone (name \"Grass blade\") (location -4.7421 -2.37 -2.1571) (rotation 0 -31 0) (dimensions 0.1171 0.1029 0.3822) (color 69 137 59))"], ["Grass blade", "(cone (name \"Grass blade\") (location -4.6 -2.37 -2.1571) (rotation 0 0 0) (dimensions 0.1171 0.1029 0.49) (color 184 220 60))"], ["Grass blade", "(cone (name \"Grass blade\") (location -4.4579 -2.37 -2.1571) (rotation 0 31 0) (dimensions 0.1171 0.1029 0.3822) (color 69 137 59))"], ["Daisy stem", "(cylinder (name \"Daisy stem\") (location -1.32 -2 -1.5028) (rotation 0 0 0) (dimensions 0.0384 0.0352 0.5088) (color 69 136 57))"], ["Petal", "(sphere (name \"Petal\") (location -1.32 -2 -1.1028) (rotation 0 0.0 0) (dimensions 0.144 0.0832 0.2176) (color 255 252 239))"], ["Petal", "(sphere (name \"Petal\") (location -1.2074 -2 -1.1846) (rotation 0 72.0 0) (dimensions 0.144 0.0832 0.2176) (color 255 252 239))"], ["Petal", "(sphere (name \"Petal\") (location -1.2504 -2 -1.317) (rotation 0 144.0 0) (dimensions 0.144 0.0832 0.2176) (color 255 252 239))"], ["Petal", "(sphere (name \"Petal\") (location -1.3896 -2 -1.317) (rotation 0 216.0 0) (dimensions 0.144 0.0832 0.2176) (color 255 252 239))"], ["Petal", "(sphere (name \"Petal\") (location -1.4326 -2 -1.1846) (rotation 0 288.0 0) (dimensions 0.144 0.0832 0.2176) (color 255 252 239))"], ["Daisy heart", "(sphere (name \"Daisy heart\") (location -1.32 -2.0432 -1.2212) (rotation 0 0 0) (dimensions 0.1792 0.0768 0.1696) (color 255 176 35))"], ["Daisy stem", "(cylinder (name \"Daisy stem\") (location -1.71 -2.4 -1.6834) (rotation 0 0 0) (dimensions 0.0252 0.0231 0.3339) (color 69 136 57))"], ["Petal", "(sphere (name \"Petal\") (location -1.71 -2.4 -1.4209) (rotation 0 0.0 0) (dimensions 0.0945 0.0546 0.1428) (color 255 186 186))"], ["Petal", "(sphere (name \"Petal\") (location -1.6361 -2.4 -1.4746) (rotation 0 72.0 0) (dimensions 0.0945 0.0546 0.1428) (color 255 186 186))"], ["Petal", "(sphere (name \"Petal\") (location -1.6643 -2.4 -1.5615) (rotation 0 144.0 0) (dimensions 0.0945 0.0546 0.1428) (color 255 186 186))"], ["Petal", "(sphere (name \"Petal\") (location -1.7557 -2.4 -1.5615) (rotation 0 216.0 0) (dimensions 0.0945 0.0546 0.1428) (color 255 186 186))"], ["Petal", "(sphere (name \"Petal\") (location -1.7839 -2.4 -1.4746) (rotation 0 288.0 0) (dimensions 0.0945 0.0546 0.1428) (color 255 186 186))"], ["Daisy heart", "(sphere (name \"Daisy heart\") (location -1.71 -2.4284 -1.4986) (rotation 0 0 0) (dimensions 0.1176 0.0504 0.1113) (color 255 176 35))"], ["Daisy stem", "(cylinder (name \"Daisy stem\") (location 3.62 -2.19 -1.182) (rotation 0 0 0) (dimensions 0.036 0.033 0.477) (color 69 136 57))"], ["Petal", "(sphere (name \"Petal\") (location 3.62 -2.19 -0.807) (rotation 0 0.0 0) (dimensions 0.135 0.078 0.204) (color 255 252 239))"], ["Petal", "(sphere (name \"Petal\") (location 3.7256 -2.19 -0.8837) (rotation 0 72.0 0) (dimensions 0.135 0.078 0.204) (color 255 252 239))"], ["Petal", "(sphere (name \"Petal\") (location 3.6852 -2.19 -1.0078) (rotation 0 144.0 0) (dimensions 0.135 0.078 0.204) (color 255 252 239))"], ["Petal", "(sphere (name \"Petal\") (location 3.5548 -2.19 -1.0078) (rotation 0 216.0 0) (dimensions 0.135 0.078 0.204) (color 255 252 239))"], ["Petal", "(sphere (name \"Petal\") (location 3.5144 -2.19 -0.8837) (rotation 0 288.0 0) (dimensions 0.135 0.078 0.204) (color 255 252 239))"], ["Daisy heart", "(sphere (name \"Daisy heart\") (location 3.62 -2.2305 -0.918) (rotation 0 0 0) (dimensions 0.168 0.072 0.159) (color 255 176 35))"], ["Daisy stem", "(cylinder (name \"Daisy stem\") (location 0.86 -4.4 -2.1998) (rotation 0 0 0) (dimensions 0.0444 0.0407 0.5883) (color 69 136 57))"], ["Petal", "(sphere (name \"Petal\") (location 0.86 -4.4 -1.7373) (rotation 0 0.0 0) (dimensions 0.1665 0.0962 0.2516) (color 255 249 237))"], ["Petal", "(sphere (name \"Petal\") (location 0.9902 -4.4 -1.8319) (rotation 0 72.0 0) (dimensions 0.1665 0.0962 0.2516) (color 255 249 237))"], ["Petal", "(sphere (name \"Petal\") (location 0.9405 -4.4 -1.985) (rotation 0 144.0 0) (dimensions 0.1665 0.0962 0.2516) (color 255 249 237))"], ["Petal", "(sphere (name \"Petal\") (location 0.7795 -4.4 -1.985) (rotation 0 216.0 0) (dimensions 0.1665 0.0962 0.2516) (color 255 249 237))"], ["Petal", "(sphere (name \"Petal\") (location 0.7298 -4.4 -1.8319) (rotation 0 288.0 0) (dimensions 0.1665 0.0962 0.2516) (color 255 249 237))"], ["Daisy heart", "(sphere (name \"Daisy heart\") (location 0.86 -4.45 -1.8742) (rotation 0 0 0) (dimensions 0.2072 0.0888 0.1961) (color 255 176 35))"], ["Daisy stem", "(cylinder (name \"Daisy stem\") (location -3.85 -3 -2.2228) (rotation 0 0 0) (dimensions 0.0384 0.0352 0.5088) (color 69 136 57))"], ["Petal", "(sphere (name \"Petal\") (location -3.85 -3 -1.8228) (rotation 0 0.0 0) (dimensions 0.144 0.0832 0.2176) (color 255 158 163))"], ["Petal", "(sphere (name \"Petal\") (location -3.7374 -3 -1.9046) (rotation 0 72.0 0) (dimensions 0.144 0.0832 0.2176) (color 255 158 163))"], ["Petal", "(sphere (name \"Petal\") (location -3.7804 -3 -2.037) (rotation 0 144.0 0) (dimensions 0.144 0.0832 0.2176) (color 255 158 163))"], ["Petal", "(sphere (name \"Petal\") (location -3.9196 -3 -2.037) (rotation 0 216.0 0) (dimensions 0.144 0.0832 0.2176) (color 255 158 163))"], ["Petal", "(sphere (name \"Petal\") (location -3.9626 -3 -1.9046) (rotation 0 288.0 0) (dimensions 0.144 0.0832 0.2176) (color 255 158 163))"], ["Daisy heart", "(sphere (name \"Daisy heart\") (location -3.85 -3.0432 -1.9412) (rotation 0 0 0) (dimensions 0.1792 0.0768 0.1696) (color 255 176 35))"]];
+function empty(){return {shapes:[],target:zero(),yaw:32,pitch:24,distance:11,ortho:true,sky:[183,208,223],extra:[]}}
+function parse(text){
+ function check(b){if(!b)throw Error('Unsupported or invalid Clay scene')}
+ check(text.length<1500000);
+ let tokens=text.match(/"(?:\\.|[^"\\])*"|[()]|[^\s()"]+/g)||[],pos=0;
+ function read(d){
+  check(d<9&&pos<tokens.length);
+  let t=tokens[pos++];
+  if(t==='('){let a=[];while(tokens[pos]!==')')a.push(read(d+1));pos++;return a}
+  check(t!==')');return t
+ }
+ let a=read(0);check(pos===tokens.length&&a[0]==='clay'&&a[1]==='2');
+ let s=empty();
+ for(let node of a.slice(2)){
+  check(Array.isArray(node));let k=node[0],get=key=>node.slice(1).find(f=>Array.isArray(f)&&f[0]===key)?.slice(1);
+  function nums(key,n=3){let f=get(key)?.map(Number);check(f?.length===n&&f.every(v=>Number.isFinite(v)&&Math.abs(v)<1e6));return f}
+  function rgb(key){let c=nums(key);check(c.every(v=>Number.isInteger(v)&&v>=0&&v<=255));return c}
+  if(k==='view'){
+   s.target=nums('target');s.yaw=nums('yaw',1)[0];s.pitch=clamp(nums('pitch',1)[0],-90,90);s.distance=clamp(nums('distance',1)[0],1,5000);s.ortho=get('projection')?.[0]!=='perspective';if(get('sky'))s.sky=rgb('sky')
+  }else if(['palette','camera','render-size'].includes(k))s.extra.push(node);
+  else{
+   check(kinds.includes(k)&&s.shapes.length<300);
+   let name=get('name')?JSON.parse(get('name')[0]):k+' '+(s.shapes.length+1),size=nums('dimensions');
+   check(typeof name==='string'&&size.every(v=>v>0));
+   s.shapes.push({k,name,p:nums('location'),r:nums('rotation'),d:size,c:rgb('color'),hidden:get('hidden')?.[0]==='#t',locked:get('locked')?.[0]==='#t',group:get('group')?.[0]})
+  }
+ }
+ return s
+}
+const dataText=a=>Array.isArray(a)?'('+a.map(dataText).join(' ')+')':String(a);
+function scn(){
+ let v=['view',['target',...scene.target],['yaw',scene.yaw],['pitch',scene.pitch],['distance',scene.distance],['projection',scene.ortho?'orthographic':'perspective'],['sky',...scene.sky]];
+ return '(clay 2\n '+[v,...scene.extra,...scene.shapes.map(o=>[o.k,['name',JSON.stringify(o.name)],['location',...o.p],['rotation',...o.r],['dimensions',...o.d],['color',...o.c],...(o.group?[['group',o.group]]:[]),...(o.hidden?[['hidden','#t']]:[]),...(o.locked?[['locked','#t']]:[])])].map(dataText).join('\n ')+')'
+}
+function demoScene(){
+ let s=parse(demoText),stage=$('stage'),aspect=stage.clientWidth/Math.max(1,stage.clientHeight);
+ if(aspect>0 && aspect<1.17){s.distance=Math.max(9.18,Math.min(16,8.5/aspect));s.target=[.46,0,.1]}
+ return s
+}
+let scene=demoScene(),sel=[],paint=[255,141,87],grid=false,mode='Move',past=[],future=[],drag=null;
+try{let stored=localStorage.getItem('clay2');if(stored){scene=parse(stored);grid=localStorage.getItem('clayGrid')==='1'}}catch(e){}
+function storeScene(){
+ try{localStorage.setItem('clay2',scn());localStorage.setItem('clayGrid',grid?'1':'0');$('saved').textContent='Saved locally'}catch(e){$('saved').textContent='Use Save .scn'}
+}
+function snapshot(){return JSON.stringify([scene,sel,grid])}
+function restore(v){[scene,sel,grid]=JSON.parse(v);refresh()}
+function record(v){if(v===snapshot())return;past.push(v);if(past.length>50)past.shift();future=[]}
+function edit(f){let before=snapshot();f();record(before);refresh()}
+function historyStep(a,b){if(a.length){b.push(snapshot());restore(a.pop())}}
+function download(name,url){
+ let a=document.createElement('a');a.download=name;a.href=url;document.body.appendChild(a);a.click();a.remove()
+}
+function fileText(name,text){download(name,'data:text/plain;charset=utf-8,'+encodeURIComponent(text))}
+const program=gl.createProgram();
+function shader(kind,src){let s=gl.createShader(kind);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));gl.attachShader(program,s)}
+shader(gl.VERTEX_SHADER,`
+attribute vec3 vertex,normal;
+uniform mat3 axes,view;
+uniform vec3 pos,size,target;
+uniform vec4 proj;
+varying vec3 N;
+void main(){
+ vec3 p=view*(axes*(size*vertex)+(pos-target));
+ float z=proj.z-p.z;
+ float w=mix(proj.z,z,proj.w);
+ gl_Position=vec4(p.xy*proj.xy,mix(-p.z/8.,z*1.00001-.06,proj.w),w);
+ N=axes*(normal/size);
+}`);
+shader(gl.FRAGMENT_SHADER,`precision mediump float;
+uniform vec3 rgb;uniform float selected;varying vec3 N;
+void main(){
+ vec3 n=normalize(N);
+ float diffuse=max(0.,dot(n,normalize(vec3(-.48,-.56,.86))));
+ vec3 c=rgb*(.69+.38*diffuse)+vec3(.023)*diffuse;
+ gl_FragColor=vec4(mix(c,vec3(1.,.52,.23),selected*.23),1.);
+}`);
+gl.bindAttribLocation(program,0,'vertex');gl.bindAttribLocation(program,1,'normal');gl.linkProgram(program);
+if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
+gl.useProgram(program);let u={};for(let k of ['axes','view','pos','size','target','proj','rgb','selected'])u[k]=gl.getUniformLocation(program,k);
+gl.enable(gl.DEPTH_TEST);gl.enableVertexAttribArray(0);gl.enableVertexAttribArray(1);
+const meshes={};
+function build(k){
+ let v=[],ns=[],a=[];
+ function tri(x,y,z,n){let face=norm(cross(sub(y,x),sub(z,x)));for(let p of [x,y,z]){v.push(p);ns.push(n?n(p):face)}}
+ function quad(p,q,r,s,n){tri(p,q,r,n);tri(p,r,s,n)}
+ const at=(i,j=0)=>[cos(i*rad*15)*cos(j*rad*15)*.5,sin(i*rad*15)*cos(j*rad*15)*.5,sin(j*rad*15)*.5];
+ if(k==='cube'||k==='plane'){
+  for(let i=0;i<(k==='plane'?1:3);i++)for(let b of k==='plane'?[1]:[-1,1]){
+   function pt(x,y){let p=[x*b*.5,y*.5,k==='plane'?0:b*.5];return p.slice(i).concat(p.slice(0,i))}
+   quad(pt(-1,-1),pt(1,-1),pt(1,1),pt(-1,1))
+  }
+ }else for(let i=0;i<24;i++){
+  if(k==='sphere'){for(let j=-6;j<6;j++)quad(at(i,j),at(i+1,j),at(i+1,j+1),at(i,j+1),norm)}
+  else{
+   let p=at(i),q=at(i+1);p[2]=q[2]=-.5;
+   let r=add(p,[0,0,1]),s=add(q,[0,0,1]);
+   tri([0,0,-.5],q,p);
+   if(k==='cone')tri(p,q,[0,0,.5]);
+   else{quad(p,q,s,r,([x,y])=>norm([x,y,0]));tri([0,0,.5],r,s)}
+  }
+ }
+ for(let i=0;i<v.length;i++)a.push(...v[i],...ns[i]);
+ let buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(a),gl.STATIC_DRAW);meshes[k]={buf,v}
+}
+kinds.forEach(build);
+function axes(o){
+ let [x,y,z]=o.r.map(v=>v*rad),a=cos(x),b=sin(x),c=cos(y),d=sin(y),e=cos(z),f=sin(z);
+ return [[e*c,f*c,-d],[e*d*b-f*a,f*d*b+e*a,c*b],[e*d*a+f*b,f*d*a-e*b,c*a]]
+}
+function basis(){
+ let y=scene.yaw*rad,p=scene.pitch*rad,out=[cos(p)*sin(y),-cos(p)*cos(y),sin(p)],right=[cos(y),sin(y),0];
+ return [right,cross(out,right),out]
+}
+function world(o,p,m){return sum(...p.map((x,i)=>mul(m[i],x*o.d[i]))).map((v,i)=>v+o.p[i])}
+function render(clean=false){
+ let w=$('stage').clientWidth||800,h=$('stage').clientHeight||600;
+ if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
+ gl.viewport(0,0,w,h);gl.clearColor(...mul(scene.sky,1/255),1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+ let m=basis();
+ gl.uniformMatrix3fv(u.view,false,new Float32Array(m[0].map((_,i)=>m.map(v=>v[i])).flat()));
+ gl.uniform3f(u.target,...scene.target);gl.uniform4f(u.proj,2.41421*h/w,2.41421,scene.distance,scene.ortho?0:1);
+ function draw(o,chosen){
+  let mesh=meshes[o.k];
+  gl.uniformMatrix3fv(u.axes,false,new Float32Array(axes(o).flat()));
+  gl.uniform3f(u.pos,...o.p);gl.uniform3f(u.size,...o.d);gl.uniform3f(u.rgb,...mul(o.c,1/255));gl.uniform1f(u.selected,chosen?1:0);
+  gl.bindBuffer(gl.ARRAY_BUFFER,mesh.buf);gl.vertexAttribPointer(0,3,gl.FLOAT,false,24,0);gl.vertexAttribPointer(1,3,gl.FLOAT,false,24,12);gl.drawArrays(gl.TRIANGLES,0,mesh.v.length)
+ }
+ scene.shapes.forEach((o,i)=>{if(!o.hidden)draw(o,!clean&&sel.includes(i))});
+ if(grid&&!clean)for(let i=-10;i<=10;i++)for(let j of [0,1])draw({k:'plane',p:j?[i,0,-.002]:[0,i,-.002],r:zero(),d:j?[.014,20,1]:[20,.014,1],c:i?[157,180,193]:j?[87,190,147]:[247,127,99]},false)
+}
+function pick(x,y){
+ let [a,b,n]=basis(),off=add(mul(a,x),mul(b,y)),org=add(scene.target,mul(scene.ortho?add(n,off):n,scene.distance)),dir=scene.ortho?mul(n,-1):sub(off,n);
+ let best=Infinity,index=-1;
+ scene.shapes.forEach((o,i)=>{
+  if(o.hidden||o.locked)return;
+  let m=axes(o),local=v=>m.map((q,j)=>dot(q,v)/o.d[j]),p=local(sub(org,o.p)),d=local(dir),t=-dot(p,d)/dot(d,d);
+  if(Math.hypot(...add(p,mul(d,t)))>.87)return;
+  let v=meshes[o.k].v;
+  for(let j=0;j<v.length;j+=3){
+   let a=v[j],e=sub(v[j+1],a),f=sub(v[j+2],a),h=cross(d,f),det=dot(e,h);
+   if(Math.abs(det)<1e-12)continue;
+   let q=sub(p,a),u=dot(q,h)/det;if(u<0||u>1)continue;
+   let r=cross(q,e),w=dot(d,r)/det;if(w<0||w+u>1)continue;
+   let depth=dot(f,r)/det;if(depth<best&&(scene.ortho||depth>.03)){best=depth;index=i}
+  }
+ });
+ return index
+}
+let showStep=0,tick=null,watching=false;
+function pauseReplay(){clearTimeout(tick);tick=null;$('pause').textContent=showStep===steps.length?'Again':'Play'}
+function replay(n,run){
+ pauseReplay();watching=true;showStep=n;document.body.className='playing';$('strip').style.display='flex';
+ let preview=demoScene(),backup=scene,wasGrid=grid;
+ preview.shapes=parse('(clay 2 '+steps.slice(0,n).map(s=>s[1]||'').join(' ')+')').shapes;
+ try{scene=preview;grid=false;render(true)}finally{scene=backup;grid=wasGrid}
+ $('status').textContent='Duck Hill   ·   '+preview.shapes.length+' / 141 shapes';
+ $('seek').value=n;$('caption').textContent=n+' / '+steps.length+'   '+steps[n-1][0];
+ if(run&&n<steps.length){$('pause').textContent='Pause';tick=setTimeout(()=>replay(n+1,true),steps[n-1][1]?260:1300)}
+ else pauseReplay()
+}
+function stopReplay(){pauseReplay();watching=false;document.body.className='';$('strip').style.display='none';refresh(false)}
+$('watch').onclick=()=>replay(1,true);$('seek').oninput=e=>replay(+e.target.value,false);
+$('pause').onclick=()=>tick?pauseReplay():replay(showStep===steps.length?1:showStep,true);
+$('resume').onclick=stopReplay;
+const palette=['25313f','566b85','a7bdc8','fff9e7','ffffff','9a492c','ec6147','ff8d57','ffbd77','ffd216','b3d649','87ba30','468555','2ab79e','76e1d3','87cefa','318eea','3355a1','8565ba','c995e6','e86098','ffb0ac'];
+const color=s=>[0,2,4].map(i=>parseInt(s.substr(i,2),16)),hex=c=>'#'+c.map(n=>n.toString(16).padStart(2,'0')).join(''),active=()=>scene.shapes[sel[sel.length-1]],editable=()=>sel.map(i=>scene.shapes[i]).filter(o=>!o.locked);
+function button(parent,label,fn){let b=document.createElement('button');b.textContent=label;b.onclick=fn;$(parent).appendChild(b);return b}
+function tool(k){mode=k;for(let b of $('tools').children)b.className=b.textContent===mode?'on':'';statusLine()}
+function statusLine(){$('status').textContent=mode+'   ·   '+(sel.length===1?active().name:sel.length?sel.length+' selected':'Drag to orbit')+'   ·   Scroll to zoom'}
+function choose(c){paint=c;$('hex').value=hex(c);for(let b of $('colors').children)b.className=b.title===hex(c)?'on':''}
+function recolor(c){choose(c);if(sel.length)edit(()=>editable().forEach(o=>o.c=c))}
+function select(i,shift=false){
+ if(i<0)sel=[];else if(shift)sel=sel.includes(i)?sel.filter(n=>n!==i):sel.concat(i);else sel=[i];
+ if(active())choose(active().c)
+}
+function addShape(k){
+ if(scene.shapes.length>=300)return note('300 shapes per scene');
+ edit(()=>{
+  let p=scene.target.slice();if(grid)p[2]=k==="plane"?0:.75;
+  if(k!=='plane'){
+   let centre=p.slice(),[right]=basis();
+   for(let j=1;j<12&&scene.shapes.some(v=>!v.hidden&&v.k!=='plane'&&Math.hypot(...sub(p,v.p))<1.46);j++)
+    p=add(centre,mul(right,Math.ceil(j/2)*(j%2?1.85:-1.85))).map(round)
+  }
+  let o={k,p,r:zero(),d:k==='plane'?[3,3,.01]:[1.5,1.5,1.5],c:paint,name:k[0].toUpperCase()+k.slice(1)+' '+(scene.shapes.length+1)};
+  scene.shapes.push(o);select(scene.shapes.length-1);tool('Move')
+ })
+}
+function dup(){
+ let set=editable();if(!set.length||set.length+scene.shapes.length>300)return note('Select fewer shapes');
+ edit(()=>{sel=[];for(let o of set){sel.push(scene.shapes.length);scene.shapes.push({...o,p:add(o.p,[.45,0,.25]),name:(o.name.slice(0,47)+' copy')})}})
+}
+function removeSelected(){edit(()=>{scene.shapes=scene.shapes.filter((o,i)=>!sel.includes(i)||o.locked);sel=[]})}
+function focusAll(all=false){
+ let list=all||!sel.length?scene.shapes.filter(o=>!o.hidden):sel.map(i=>scene.shapes[i]);if(!list.length)return;
+ let low=[Infinity,Infinity,Infinity],high=mul(low,-1),[right,up]=basis();
+ for(let o of list){let m=axes(o);for(let p of meshes[o.k].v){let q=world(o,p,m);for(let i=0;i<3;i++){low[i]=Math.min(low[i],q[i]);high[i]=Math.max(high[i],q[i])}}}
+ scene.target=mul(add(low,high),.5);let span=sub(high,low);
+ scene.distance=clamp(1.42*Math.max(dot(span,right.map(Math.abs))*cv.height/cv.width,dot(span,up.map(Math.abs)),Math.max(...span)*.22),1,5000);refresh()
+}
+function view(y,p){scene.yaw=y;scene.pitch=p;scene.ortho=true;refresh()}
+function field(parent,value,update,title){
+ let el=document.createElement('input');el.value=value;el.setAttribute('aria-label',title);el.onchange=()=>update(el.value);el.onkeydown=e=>{if(e.key==='Enter')el.blur()};parent.appendChild(el);return el
+}
+function refresh(save=true){
+ let list=$('objects'),fields=$('fields'),o=active();list.innerHTML='';fields.innerHTML='';
+ $('title').textContent='SCENE  /  '+scene.shapes.length+' SHAPES';
+ for(let [i,label] of ['Choose a shape',...scene.shapes.map(v=>(v.hidden?'– ':'')+v.name)].entries()){
+  let opt=document.createElement('option');opt.textContent=label;opt.value=i-1;list.appendChild(opt)
+ }
+ list.value=o?sel[sel.length-1]:-1;
+ if(o){
+  field(fields,o.name,v=>edit(()=>{if(v.trim()&&encodeURIComponent(v.trim()).replace(/%../g,'x').length<=63)o.name=v.trim();else note('Use a name of 1–63 bytes')}),'Shape name');
+  for(let [k,label] of [['p','Position'],['r','Rotation (°)'],['d','Dimensions']]){
+   let l=document.createElement('label');l.textContent=label+(sel.length>1?' · active':'');fields.appendChild(l);
+   let row=document.createElement('div');row.className='row';fields.appendChild(row);
+   for(let i=0;i<3;i++){
+    let axis=document.createElement('div');axis.className='axis';axis.textContent='XYZ'[i];row.appendChild(axis);
+    field(axis,round(o[k][i]),v=>edit(()=>{if(v.trim()&&Number.isFinite(+v)&&Math.abs(+v)<1e6&&(k!=='d'||+v>0))o[k]=o[k].map((n,j)=>j===i?+v:n);else note('Enter a valid value')}),label+' '+'XYZ'[i]).disabled=!!o.locked
+   }
+  }
+  let row=document.createElement('div');row.className='row';row.id='flags';row.style.marginTop='12px';fields.appendChild(row);
+  button('flags',o.hidden?'Show':'Hide',()=>edit(()=>o.hidden=!o.hidden));button('flags',o.locked?'Unlock':'Lock',()=>edit(()=>o.locked=!o.locked))
+ }else fields.innerHTML='<p style="color:#b9cfda;line-height:1.55">Click a shape to edit its position, size and colour. Shift-click to select more.</p>';
+ $('undo').disabled=!past.length;$('redo').disabled=!future.length;$('copy').disabled=$('remove').disabled=!editable().length;
+ $('grid').className=grid?'on':'';projection.textContent=scene.ortho?'Orthographic':'Perspective';
+ if(o)choose(o.c);statusLine();render();if(save)storeScene()
+}
+for(let k of ['Move','Rotate','Scale','Orbit','Pan'])button('tools',k,()=>tool(k));
+for(let k of kinds)button('shapes','+  '+k[0].toUpperCase()+k.slice(1),()=>addShape(k));
+for(let v of palette){let b=button('colors','',()=>recolor(color(v)));b.title='#'+v;b.style.background='#'+v;b.setAttribute('aria-label',b.title)}
+for(let [name,y,p] of [['Front',0,0],['Right',90,0],['Top',0,90],['3D',32,24]])button('views',name,()=>view(y,p));
+const projection=button('views','',()=>{scene.ortho=!scene.ortho;refresh()});
+$('objects').onchange=()=>{select(+$('objects').value);refresh(false)};
+$('all').onclick=()=>{sel=scene.shapes.map((o,i)=>i).filter(i=>!scene.shapes[i].locked&&!scene.shapes[i].hidden);refresh(false)};
+$('apply').onclick=()=>{let s=$('hex').value.replace(/^#/,'');if(/^[a-f0-9]{6}$/i.test(s))recolor(color(s));else note('Use six hex digits')};
+$('hex').onkeydown=e=>{if(e.key==='Enter')$('apply').click()};
+$('sky').onclick=()=>edit(()=>scene.sky=paint);$('grid').onclick=()=>edit(()=>grid=!grid);
+$('focus').onclick=()=>focusAll();$('remove').onclick=removeSelected;$('copy').onclick=dup;
+$('undo').onclick=()=>historyStep(past,future);$('redo').onclick=()=>historyStep(future,past);
+function replaceScene(s,g){edit(()=>{scene=s;sel=[];grid=g;tool('Move');choose([255,141,87])})}
+$('blank').onclick=()=>replaceScene(empty(),true);$('demo').onclick=()=>replaceScene(demoScene(),false);
+$('guide').onclick=()=>$('help').style.display='block';$('close').onclick=()=>$('help').style.display='none';
+$('inspect').onclick=()=>{let el=$('props');el.style.display=el.clientWidth?'none':'block';render()};
+$('save').onclick=()=>fileText('Clay.scn',scn());$('open').onclick=()=>$('file').click();
+$('file').onchange=e=>{
+ let f=e.target.files[0];if(!f)return;e.target.value='';
+ if(f.size>1500000)return note('File exceeds 1.5 MB');
+ let r=new FileReader();r.onload=()=>{try{replaceScene(parse(r.result),false)}catch(err){note(err.message)}};r.onerror=()=>note('Could not read the file');r.readAsText(f)
+};
+$('png').onclick=()=>{try{render(true);download('Clay.png',cv.toDataURL('image/png'))}finally{render()}};
+function obj(){
+ let lines=['# Clay, Y up'],id=1;
+ for(let o of scene.shapes){
+  if(o.hidden)continue;
+  lines.push('o '+o.name.replace(/[^a-zA-Z0-9_-]/g,'_'));let m=axes(o),ids=new Map(),face=[];
+  for(let p of meshes[o.k].v){
+   let [x,y,z]=world(o,p,m),key=[x,z,-y].map(round).join(' ');
+   if(!ids.has(key)){ids.set(key,id++);lines.push('v '+key+' '+mul(o.c,1/255).map(round).join(' '))}
+   face.push(ids.get(key));if(face.length===3){if(new Set(face).size===3)lines.push('f '+face.join(' '));face=[]}
+  }
+ }
+ return lines.join('\n')
+}
+$('obj').onclick=()=>fileText('Clay.obj',obj());
+cv.oncontextmenu=e=>e.preventDefault();
+cv.onpointerdown=e=>{
+ if(drag)return;
+ let r=cv.getBoundingClientRect(),f=.828427/r.height,x=(e.clientX-r.left-r.width/2)*f,y=(r.top+r.height/2-e.clientY)*f;
+ let op=e.altKey||e.button?'Orbit':mode;
+ if(op!=='Orbit'&&op!=='Pan'){
+  let i=pick(x,y);
+  if(i<0){op=e.shiftKey?'Pan':'Orbit'}
+  else{if(e.shiftKey||!sel.includes(i))select(i,e.shiftKey);refresh(false)}
+ }
+ if(op==='Orbit'&&e.shiftKey)op='Pan';
+ drag={id:e.pointerId,x:e.clientX,y:e.clientY,f:f*scene.distance,op,base:snapshot(),start:JSON.parse(JSON.stringify(scene)),m:basis(),hit:op==='Orbit'&&!e.altKey&&!e.button&&mode!=='Orbit'};
+ cv.setPointerCapture?.(e.pointerId)
+};
+function move(e){
+ if(!drag||drag.id!==e.pointerId)return;
+ let {start,m,f,op}=drag,dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+ if(!drag.moved&&Math.hypot(dx,dy)<3)return;drag.moved=true;
+ let delta=add(mul(m[0],dx*f),mul(m[1],-dy*f));
+ if(op==='Orbit'){scene.yaw=(start.yaw-dx*.45)%360;scene.pitch=clamp(start.pitch+dy*.45,-90,90)}
+ else if(op==='Pan')scene.target=sub(start.target,delta);
+ else for(let i of sel){
+  let o=scene.shapes[i],a=start.shapes[i];if(o.locked)continue;
+  if(op==='Move')o.p=add(a.p,e.shiftKey?[0,0,-dy*f]:delta).map(v=>e.ctrlKey?Math.round(v*4)/4:round(v));
+  if(op==='Scale')o.d=a.d.map(v=>clamp(round(v*Math.exp(dx*.009)),.001,10000));
+  if(op==='Rotate'){o.r=a.r.slice();let j=e.shiftKey?0:2;o.r[j]=(a.r[j]+(e.ctrlKey?Math.round(dx/15)*15:dx))%360}
+ }
+ render()
+}
+function end(e){
+ if(!drag||drag.id!==e.pointerId)return;
+ if(drag.hit&&!drag.moved)select(-1);
+ if(drag.moved&&!['Orbit','Pan'].includes(drag.op))record(drag.base);
+ drag=null;refresh()
+}
+function cancel(){if(drag){let v=drag.base;drag=null;restore(v)}}
+window.addEventListener('pointermove',move);window.addEventListener('pointerup',end);window.addEventListener('pointercancel',cancel);window.addEventListener('blur',cancel);
+cv.addEventListener('wheel',e=>{e.preventDefault();scene.distance=clamp(scene.distance*Math.exp(clamp(e.deltaY*.0015,-.4,.4)),1,5000);render();storeScene()},{passive:false});
+window.addEventListener('keydown',e=>{
+ let k=e.key.toLowerCase();if(watching){if(k==='escape')stopReplay();return}if(k==='escape'){cancel();$('close').click();return}
+ if(drag||['INPUT','SELECT'].includes(e.target.tagName)||$('help').style.display==='block')return;
+ if(e.ctrlKey||e.metaKey){if(k==='z'){e.preventDefault();$(e.shiftKey?'redo':'undo').click()}return}
+ if(k==='home'){e.preventDefault();focusAll(true)}
+ else if(k==='1')view(0,0);else if(k==='3')view(90,0);else if(k==='7')view(0,90);else if(k==='5')projection.click();
+ else if(k==='g')tool('Move');else if(k==='r')tool('Rotate');else if(k==='s')tool('Scale');else if(k==='a')$('all').click();else if(k==='d')dup();else if(k==='delete')removeSelected();else if(k==='.')focusAll()
+});
+window.addEventListener('resize',()=>watching?replay(showStep,!!tick):render());
+choose(paint);tool(mode);refresh();
+</script></html>

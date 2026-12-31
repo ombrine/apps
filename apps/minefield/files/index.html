@@ -1,0 +1,145 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Minefield</title><style>
+*{box-sizing:border-box}body{margin:0;background:#386262;color:#14263c;font:14px Arial,sans-serif}
+main{width:948px;max-width:100%;margin:16px auto;padding:6px;border:2px outset #fff;background:#d6d9df;box-shadow:5px 5px #204548}
+header{background:#193480;color:white;padding:8px 10px;font-weight:bold;letter-spacing:1px}
+#note{float:right;font-weight:normal;font-size:13px;letter-spacing:0}
+nav{padding:5px 0;line-height:34px}button,input,textarea,select{font:14px Arial,sans-serif;color:#14263c;border:2px inset white;background:white;padding:5px 8px;max-width:100%}
+button{border:2px outset white;background:#d6d9df;cursor:pointer;touch-action:manipulation}
+button:hover{background:#ebeff7}button:active,button.on{border-style:inset;background:white;color:#163a9b}
+button:disabled{color:#727988}button:focus-visible{outline:2px solid #ee9b27}footer{margin-top:5px;padding:5px 8px;border:2px inset white;font-size:13px}
+.right{float:right}.sunken{border:2px inset white;background:white;overflow:auto}h4{background:#c0c6d0;margin:0;padding:7px;letter-spacing:1px}
+@media(max-width:700px){main{margin:0 auto;padding:3px}.right{float:none}header{font-size:13px}#note{font-size:11px}}
+main{width:708px}header{background:#203e56}#field{padding:18px 5px;background:#1a3b46;text-align:center;overflow:auto;border:2px inset white}
+#board{margin:auto;line-height:0;font-size:0;text-align:left;touch-action:manipulation;user-select:none}
+#board button{font:bold 20px Arial;vertical-align:top;padding:0;line-height:1;background:#a0c1ba;border:2px solid;border-color:#def4de #466b68 #466b68 #def4de}
+#board button:hover{background:#ffdf89}#board .open{background:#f3e8c9;border:1px solid #c8bea5}
+#board .marked{background:#f8bf5e;color:#692d26}#board .mine{background:#df644e;color:#fff}
+#metrics{display:flex;justify-content:space-between;color:#f5dc9e;background:#112732;padding:10px;font: bold 15px monospace}#message{font-weight:bold;padding:10px 0;color:#163f4b;text-align:center}
+
+body{background:#eff3f9;color:#19263c;font:14px system-ui,Arial,sans-serif}
+main{background:white;border:1px solid #dfe6f0;box-shadow:0 5px 20px #243f6410;border-radius:18px;padding:14px;margin:12px auto}
+header{background:white;color:#182538;letter-spacing:0;font-size:19px;padding:0 0 11px;border-bottom:1px solid #e6ebf2;line-height:32px}
+header img{width:32px;height:32px;border-radius:8px;vertical-align:middle;margin-right:10px}
+header .subtitle{font-size:14px;font-weight:normal;color:#52637b;padding-left:10px}
+header #note,header #save{font-size:12px;font-weight:bold;color:#135f65;background:#dcf5ef;padding:0 10px;line-height:26px;margin-top:3px;border-radius:15px}
+nav{padding:9px 0}
+button,input,textarea,select{font-family:system-ui,Arial,sans-serif;border:1px solid #d7dfea;border-radius:8px;color:#25344a;background:white}
+button,select{cursor:pointer}button{font-weight:500;min-height:0}
+button:hover,button:active{background:#dcf5ef;border-color:#135f65}
+button.on,button.on:hover{border:1px solid #135f65;background:#135f65;color:white}
+button:disabled{background:#f8f9fb;color:#8995a8;border-color:#edf0f5}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #135f65;outline-offset:1px}
+nav button,nav input,nav select{min-height:32px;margin:2px 0}
+nav #example{background:#dcf5ef;border-color:#dcf5ef;color:#135f65;font-weight:bold}
+.sunken{border:1px solid #e0e6ee;border-radius:10px}
+h4{background:#f1f5fa;border-radius:7px;color:#4c5f78;letter-spacing:.3px}
+footer{border:0;color:#586b83;padding:8px 3px 2px}
+
+#metrics{border-radius:12px 12px 0 0;background:#13313d;color:#aeffed;padding:14px}
+#field{border:0;border-radius:0 0 12px 12px;background:#1a3b46}
+#board button{border:2px solid #1a3b46;background:#69c2b2;border-radius:7px}
+#board .open{border:2px solid #1a3b46;background:#e4f4f0}
+#board .marked{background:#ffcb6e}#board .mine{background:#fc6679}
+#restart{background:#135f65;color:white}
+
+@media(max-width:850px){main{margin:0 auto;padding:8px;border:0;border-radius:0}header{font-size:17px;padding-bottom:7px}}
+@media(max-width:530px){header .subtitle{display:none}header #note,header #save{max-width:60%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+
+@media screen and (prefers-color-scheme: dark) {
+ :root{color-scheme:dark}
+ body{background:#101620;color:#e5edf7}
+ main,header{background:#192230;color:#f1f5fb;border-color:#344256;box-shadow:none}
+ header .subtitle,footer{color:#b4c5db}
+ button,select,input,textarea{background:#263449;border-color:#40516a;color:#eef4fc}
+ button:hover,button:active{background:#374c68;border-color:#89baff}
+ button:disabled{background:#1b2636;color:#8495ad;border-color:#2d3b50}
+ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #90c6ff}
+ header #save,header #note,nav #example,h4{background:#263b54;color:#bfdbff;border-color:#405977}
+ .sunken{background:#111b28;border-color:#34465e}
+ a{color:#91caff}
+ #message{color:#beece5}#board button:hover{background:#9cdccd}
+}
+</style></head><body><main><header><span id="note">Offline</span><img alt="" src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAQDAwMDAgQDAwMEBAQFBgoGBgUFBgwICQcKDgwPDg4MDQ0PERYTDxAVEQ0NExoTFRcYGRkZDxIbHRsYHRYYGRj/2wBDAQQEBAYFBgsGBgsYEA0QGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBj/wAARCABQAFADASIAAhEBAxEB/8QAHAAAAQQDAQAAAAAAAAAAAAAABwQFBggBAgMA/8QANRAAAQMDAgMGAwYHAAAAAAAAAQIDBAAFEQYhBxIxCBNBUWFxFCKBFjIzUpGxI0JDRGKh8f/EABsBAAIDAQEBAAAAAAAAAAAAAAUGBAcIAwAC/8QALhEAAQMDAwIFAwQDAAAAAAAAAQIDEQAEIQUSMUFRBhNhcYEHIqEjQpGxwdHx/9oADAMBAAIRAxEAPwCwqUV2Q3t0rzac0pQmsRqVVoLXFcktV0DO3SlCG9twf0rslrPhXAuVGU7Tc+WIzJekvNMtjqtxQSB9TWrXcvsB5hxt1tW6VtqCkn2I60GuNuuJllvNys8f4dbYtzacOthfIpalFRGeisADPXFRHsj6in3C9atsciUtxhCGZbLJOQlRUpKikeGRy5x5CrFuPAa2PDqdcL33EBW2OiiAMzzBB49PWhaNW3XPkRjvVkXGqSrbxnanVxvrSR1sjqDSAhdHWnKbVoxXIp2pY4nrSZQxUpJmpqFTTq10r1xlOW+wzp7MdUhyPHceSykbuFKSQke+Kw0fClzGcVFCghQUoSAeO9DHuDVONR8XLnqq8Q75ZZb9ouENICVMuqytXUlQJwQenLjGNsUVLPr7iLrvSDBXCFsUUcrjkUFPxGP6g8Ug+XShrq/R+mJnaEnzbMkMW5TwU7ER+Gt3+cjySTvyj1q0mnNR6bsWiVJW20uSpGCrA8tv+VsK20uxvW7e8etUhaUjaCkSmRx2x+OkUgKccQpSErMT/NVe1lptwx5AuKHzJcABeDpBOPMEEGg4zbJOm7uZ1suEth9JyHG3ChQ+oxVheI2oI86W8pvGCegoF3p9K3FGmHYlQgioZJHFGPh3x51Muw3GDqW9RlMxG0qTOfTzSUgnGEeCztgFXTqaiunuMd/unaJtCNNIlKjS5TcR6GXVOh9snClLyd1AZVzeGPKgpPWfmCVFORjajv2Qk6dj62uzU2Khy9ux+aHKWclCB+IhI8CQQc9cAikfxJp9ho+lXdxbWiTuB3AACekn0HJj1POaJWDrj76ELWccVbV1IBOKRrGCacXR1pE4nrWWWzViMqpSlaUNlaj8qRk+woF6q7QMSMhoWa/JZW42S4yIqVd0ckBPMTknGDnbc0c2ztjr70BtTdlDSt7uUy42nUF0ty3ipxEXkQ62lRyeUE4ITn3xTt4I1LRLF106w0FzG0lO4DmcZ5xmOnTqF1Zi4dA8hUd+lCRjVMKRdBNhPqWpRPelX5s9R7g1IndbPmJ3ffHGPOgpHhv2CfIgvqUHGnFJUFbEEHB/al6rqrkxzmtRsupcQFJ4NIy0lBKTzUsu1/U+VZWTmoZcJvMTk0nkT853pnkysk4Ndd1fEVpLkg53qUcNtRHTN5RqOJeBBnxnCGQWg4COXByDsQckYqIW+3ztQaihWO1tB6bOkIjMNlYSFLWrlSCTsBk9T0qf6W4E6kunGRnRF5f+EZKnA9cIBElnCASooXslRBGPeheq3lsxbOLu4LYB3SJBEZx1x0qVa2zrqv0gZH4o+8L+PV41PxPh6Tu7sSczOQsNvssd0ttaUlQzg4IIBH6UfXB1oV8M+z3pPhrqP7QR7jcLrcUtqbZclBKEs8wwopSkdSNsk7AmiusCsueLb3S7u/8AM0lvY3tAMCATnIHTEDpxT3pbT7TW18yZrZJxW5kNsMLeecS22hJUpajgJA3JNcAvak1zhM3SyTLXIUpLUplbCyg4ICgQSPXelltCSsBzCZz7VOWkwYqrHGSPoCJcrtfXIyjPuiu9ixkulJZB6vKA6FRyQnyO9V6TODnNyHIBxVgV9mLWV11wW9QajhJsaF5M1pwrecQOgS2R8qseZwPWmjiV2fkafdXL0dc2JkMf2b7yUyEfrgL99j6Vp6x8YaKz5VhauyAkAHJ4wJPf3+aSV6PeO7nlp60EnJXykZpC6+VZ3qfWHRkFenLtJvrL6JjCR3TSiUcu+MkeNQ6Hpu7Xe6qjWiE7ITzYKhslHuo7D603u3SUs+cVAJ70LQwpTnlgZp94SNNPcbNMrdd5e6ubCwPzELGBRam3ifbtTznYUt1laJj5BQsjH8VVZ4dcFbParha7/dNWtpvkaaxIahxE87RCVglC1HBKj4FOw9altg4eWW/X2fctR6k+GiGc/wAsGMOR1Y7w/ecOeUH/ABGfUUka14gsnrIvJJKUKg4OTB4xn34qzPATqNIvXVXgwpGBzP3DH/adtHcb9QquDNmnWx+/OrwEtxUFUg+u37q29asBklGSCCfA+FRnTELR+nrf8DpqLBhtH73c/fc9VqPzKPuTUjDiVpyCDVBa5d2909vt2PLH9/HA+Pk0V1W6YuXt9uyGx/fxwPitAcisKJIwK1ScdaznNCIqBFRzUViuN3a7uNdXYqPFKNs/WhrdeDlyl8ym7qVqP5yaN+RWMJopZ6zc2ghox8CvKhWFCqlao4JcRm2CLH3UtK9nEd8EEjw60i0rwQ4hwWFIlwkRitfOvLyTv9KuAUJI8K1DafKmY/UHUlW4t1BJA9D/ALj8VBTplsHS8AZPrQU0jouxaZui3tdT5CHUIDsZTCwEpUCd98BRyOmdqh10velYepXItskz3kOuqWXFqSogk5wEpqza47TiChxtC0+Skgj/AHXBNstrZ5kQYyT5paSD+1EWfqC2LE2j1qFE/uBjPeNpyPeuCtMUbjz0uEDt6duaFWmGIEoocC7hv5skUVoDSGIiUoUsjG3P1rslLaB8qUj2FYJ2pFvb03SpiB7z/gUYHEV//9k=">Minefield<span class="subtitle">Survey desk</span></header>
+<nav><button id="example">Practice</button> <button id="restart">New survey</button> <select id="difficulty" aria-label="Difficulty"><option>Meadow · 9 × 9</option><option>Ridge · 14 × 12</option><option>Summit · 20 × 14</option></select>
+<span class="right"><button id="reveal">Reveal</button><button id="flag">Flag</button></span></nav>
+<div id="metrics"><span id="remain"></span><span id="time"></span><span id="best"></span></div>
+<div id="field"><div id="board"></div></div><div id="message" aria-live="polite"></div>
+<footer>Right-click to flag. Click a number with all its mines flagged to open its neighbors.</footer>
+</main><script>
+'use strict';
+const $=id=>document.getElementById(id);
+function note(s){$('note').textContent=s}
+function read(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}}
+let sandbox=false;function write(k,v){if(sandbox)return false;try{localStorage.setItem(k,JSON.stringify(v));if(location.protocol==='file:')note('Session only');else return true}catch(e){note('Storage full · unsaved')}return false}
+function download(name,data,type){let a=document.createElement('a');a.href='data:'+type+';charset=utf-8,'+encodeURIComponent(data);a.setAttribute('download',name);document.body.appendChild(a);a.click();a.remove()}
+function safe(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function click(id,fn){$(id).onclick=fn}
+const levels=[[9,9,10],[14,12,30],[20,14,60]],colors=['','#154b99','#11724a','#b13d21','#592e97','#813520','#196568','#211c34','#776546'];
+let best=read('best',{}),game=read('survey',null),flagging=false,start=0;
+function fresh(level){
+ let [w,h,total]=levels[level];game={level,w,h,total,cells:Array(w*h).fill(0),mines:[],state:'ready',seconds:0};start=0;flagging=false;render()
+}
+function around(i){
+ let {w,h}=game,a=[];
+ for(let y=Math.max(0,Math.floor(i/w)-1);y<=Math.min(h-1,Math.floor(i/w)+1);y++)
+ for(let x=Math.max(0,i%w-1);x<=Math.min(w-1,i%w+1);x++)if(y*w+x!==i)a.push(y*w+x);
+ return a
+}
+function plant(i){
+ let safe=[i,...around(i)],bag=game.cells.map((_,j)=>j).filter(j=>!safe.includes(j));
+ for(let k=0;k<game.total;k++)game.mines.push(bag.splice(Math.floor(Math.random()*bag.length),1)[0]);
+ game.state='playing';start=Date.now()
+}
+function count(i){return around(i).filter(j=>game.mines.includes(j)).length}
+function tick(){if(start&&game.state==='playing')game.seconds=Math.floor((Date.now()-start)/1000);$('time').textContent=game.seconds+' s'}
+function play(i,mark){
+ let {cells,mines,total}=game;if(['lost','won'].includes(game.state))return;
+ if(mark){if(cells[i]!==1)cells[i]=cells[i]===2?0:2;render();return}
+ if(cells[i]===2)return;
+ if(game.state==='ready')plant(i);
+ let todo=[i];
+ if(cells[i]===1){todo=around(i);if(todo.filter(j=>cells[j]===2).length!==count(i))return}
+ tick();
+ while(todo.length){
+  let j=todo.pop();if(cells[j])continue;
+  if(mines.includes(j)){game.state='lost';break}
+  cells[j]=1;if(!count(j))todo.push(...around(j))
+ }
+ if(game.state!=='lost'&&cells.filter(v=>v===1).length===cells.length-total){
+  game.state='won';best[game.level]=Math.min(best[game.level]??Infinity,game.seconds);write('best',best)
+ }
+ render()
+}
+function render(){
+ let {level,w,cells,mines,total,state}=game;
+ $('difficulty').selectedIndex=level;
+ let size=Math.max(23,Math.min(43,Math.floor(640/w),Math.floor((window.innerWidth-46)/w)));
+ let board=$('board');board.style.width=w*size+'px';board.textContent='';
+ cells.forEach((v,i)=>{
+  let b=document.createElement('button');b.style.width=b.style.height=size+'px';
+  let n=v===1?count(i):0;
+  if(state==='lost'&&mines.includes(i)){b.className='mine';b.textContent='✸'}
+  else if(v===2||state==='won'&&mines.includes(i)){b.className='marked';b.textContent='⚑'}
+  else if(v===1){b.className='open';b.style.color=colors[n];b.textContent=n||''}
+  b.setAttribute('aria-label','Row '+(Math.floor(i/w)+1)+' column '+(i%w+1)+' '+(b.textContent|| (v?'clear':'covered')));
+  b.onclick=()=>play(i,flagging);b.oncontextmenu=e=>{e.preventDefault();play(i,true)};board.appendChild(b)
+ });
+ $('message').textContent=({ready:'Pick a starting square. Its neighbors are safe too.',playing:'Clear all safe ground.',won:'Survey complete! Every safe square is open.',lost:'Mine uncovered. Start a new survey to try again.'})[state];
+ $('remain').textContent='Mines '+(state==='won'?0:total-cells.filter(x=>x===2).length);
+ $('best').textContent='Best '+(best[level]===undefined?'—':best[level]+' s');tick();
+ $('reveal').className=flagging?'':'on';$('flag').className=flagging?'on':'';
+ if(write('survey',game))note('Saved locally')
+}
+click('restart',()=>fresh(game.level));$('difficulty').onchange=()=>fresh($('difficulty').selectedIndex);
+click('flag',()=>{flagging=true;render()});click('reveal',()=>{flagging=false;render()});
+if(!game)fresh(0);else{if(game.state==='playing')start=Date.now()-game.seconds*1000;render()}
+setInterval(()=>{if(game.state==='playing'){tick();if(game.seconds%5===0)write('survey',game)}},1000);
+window.addEventListener('resize',render);
+
+let prior;
+click('example',()=>{
+ if(sandbox){[game,best,flagging]=prior;sandbox=false;start=game.state==='playing'?Date.now()-game.seconds*1000:0;$('example').textContent='Practice';render();return}
+ prior=[game,{...best},flagging];sandbox=true;fresh(0);game.mines=[0,5,8,11,23,27,42,60,65,78];game.state='playing';start=Date.now();play(40,false);play(0,true);
+ $('example').textContent='Return';note('Practice · scores off')
+})
+</script></body></html>

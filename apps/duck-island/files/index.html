@@ -1,0 +1,533 @@
+<!doctype html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Duck Island</title>
+<style>
+*{box-sizing:border-box}body{margin:0;overflow:hidden;font:16px Arial,sans-serif;background:#153848;color:#fff;user-select:none;touch-action:none}canvas{display:block;width:100%;height:100%;touch-action:none}
+#view{position:fixed;left:0;top:0;width:100%;height:100%;overflow:hidden}
+button{color:#113947;font:bold 15px Arial;border:0;border-radius:9px;padding:12px 19px;background:#fff9e5;box-shadow:0 3px #173a4b77;cursor:pointer;margin:4px 5px 4px 0}
+button:hover,button:focus-visible{background:#ffdf80}button:active{transform:translateY(2px)}
+.primary{background:#ffcd56;box-shadow:0 4px #af592b;font-size:17px}
+.panel{position:absolute;background:#103e4bef;color:#fffbea;border:1px solid #ffffff50;border-radius:18px;padding:24px;box-shadow:0 10px 24px #14374744}
+#intro{left:6%;top:15%;width:359px;max-width:89%;padding:28px}
+.kicker{color:#85ecd0;letter-spacing:3px;font-weight:bold;font-size:12px}
+h1{font:bold 62px/0.95 Georgia,serif;letter-spacing:-2px;color:#fff5cb;margin:12px 0}h1 span{color:#ffd160}
+h2{font:bold 31px Georgia,serif;margin:7px 0;color:#ffdf86}p{line-height:1.45;margin:14px 0}
+.small{color:#c1e1dc;font-size:13px;line-height:1.5}#options{position:absolute;top:12px;right:12px;text-align:right}#options button{padding:9px 13px;font-size:14px}
+#hud{top:14px;left:14px;padding:12px 17px;border-radius:13px;font-weight:bold;font-size:15px;max-width:60%}
+#task{font-weight:normal;font-size:14px;margin-top:5px;color:#beffe7}
+#banner{left:22%;bottom:6%;width:56%;text-align:center;padding:11px 15px;font-weight:bold}
+#modal{width:472px;max-width:92%;left:50%;top:50%;transform:translate(-50%,-50%);max-height:94%;overflow:auto}
+#modal p{margin:10px 0}#map{width:100%;height:auto;border-radius:10px;margin:9px 0}
+#aim{position:absolute;left:50%;top:50%;width:6px;height:6px;border-radius:50%;background:white;box-shadow:0 0 2px #123;pointer-events:none}
+#touch{position:absolute;left:12px;bottom:15px;text-align:center}#touch button{width:46px;height:46px;padding:0;opacity:.86}
+#act{position:absolute;right:14px;bottom:20px}#hint{position:absolute;left:12px;bottom:12px;background:#113d49cc;padding:8px 13px;border-radius:8px;font-size:13px}
+#banner,#hud,#hint{pointer-events:none}
+@media(max-width:700px),(max-height:550px){#intro{top:6%;left:4%;padding:17px;max-height:90%;overflow:auto}h1{font-size:41px}h1 br{display:none}#intro p{margin:8px 0}#intro .small{display:none}#options{top:3px;right:3px}#options button{padding:7px 9px}#hud{left:4px;top:4px;font-size:12px;padding:8px;max-width:49%}#task{font-size:12px}#banner{left:5%;width:90%;bottom:26%;font-size:13px}#hint{display:none}}
+</style></head>
+<body><div id="view"><canvas id="world" width="640" height="360" aria-label="Duck Island 3D world"></canvas>
+<div id="intro" class="panel"><div class="kicker">THE LIGHTHOUSE TRAIL</div>
+<h1>Duck <br><span>Island</span></h1>
+<p id="story">Five ducklings have wandered off. Explore the shore, wake the lighthouse and lead them home.</p>
+<button class="primary" id="start">Explore island</button><button id="tour">Flyover</button>
+<p class="small">WASD to walk · Drag to look · E to interact<br>Q to quack · J journal · M map · Esc pause</p></div>
+<div class="panel" id="hud" style="display:none"><div id="counts"></div><div id="task"></div></div>
+<div id="options"><button id="mapBtn">Map</button><button id="menu">Menu</button></div>
+<div id="aim" style="display:none"></div><div class="panel" id="banner" style="display:none"></div>
+<div id="hint">WebGL · Loading island…</div>
+<div id="touch" style="display:none"><button data-key="w">▲</button><br><button data-key="a">◀</button><button data-key="s">▼</button><button data-key="d">▶</button></div>
+<button class="primary" id="act" style="display:none">Call</button>
+<div id="modal" class="panel" style="display:none"></div></div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),canvas=$('world'),PI=Math.PI,TAU=PI*2,sin=Math.sin,cos=Math.cos,abs=Math.abs,dist=Math.hypot,clamp=(x,l,h)=>Math.max(l,Math.min(x,h));
+const show=(id,y)=>$(id).style.display=y?'block':'none';
+function fail(e){$('story').textContent='WebGL could not start. '+String(e.message||e);$('hint').textContent=String(e.stack||e).slice(0,200);show('intro',true)}
+window.addEventListener('error',e=>fail(e.error||e.message));
+const gl=canvas.getContext('webgl',{alpha:false,antialias:false,preserveDrawingBuffer:false});
+if(!gl)throw Error('Enable WebGL and reload this app.');
+let inst=gl.getExtension('ANGLE_instanced_arrays');
+function program(v,f){
+ let p=gl.createProgram();
+ function shader(k,s){let a=gl.createShader(k);gl.shaderSource(a,s);gl.compileShader(a);if(!gl.getShaderParameter(a,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(a));gl.attachShader(p,a)}
+ shader(gl.VERTEX_SHADER,v);shader(gl.FRAGMENT_SHADER,'precision mediump float;\n'+f);
+ ['pos','color','offset'].forEach((a,i)=>gl.bindAttribLocation(p,i,a));gl.linkProgram(p);
+ if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));
+ let o={p};for(let k of ['vp','eye','time','tint','mist','model','water','sky','shift'])o[k]=gl.getUniformLocation(p,k);
+ return o
+}
+const solid=program(`
+attribute vec3 pos,color;
+attribute vec4 offset;
+uniform mat4 vp,model;
+uniform vec3 eye,tint,mist;
+uniform mediump float time;
+varying vec3 rgb;
+void main(){
+ vec3 w=(model*vec4(pos*offset.w+offset.xyz,1.)).xyz;
+ float fog=smoothstep(18.,74.,distance(w,eye));
+ rgb=mix(color*tint,mist,fog*.92);
+ gl_Position=vp*vec4(w,1.);
+}`,`varying vec3 rgb;
+void main(){gl_FragColor=vec4(rgb,1.);}`);
+const sea=program(`
+attribute vec3 pos,color;
+uniform mat4 vp;
+uniform vec3 eye,tint,mist;
+uniform mediump float time;
+varying vec3 rgb;
+varying vec2 uv;
+void main(){
+ vec3 w=pos;
+ w.y+=.038*sin(w.x*2.+time*1.7)+.035*cos(w.z*2.7+time);
+ rgb=mix(color*tint,mist,smoothstep(19.,66.,distance(w,eye)));
+ uv=w.xz;
+ gl_Position=vp*vec4(w,1.);
+}`,`varying vec3 rgb;
+varying vec2 uv;
+uniform mediump float time;
+void main(){
+ float r=sin(uv.x*2.7+uv.y+time)*cos(uv.y*9.+time*1.6);
+ gl_FragColor=vec4(rgb*(1.+.065*r)+vec3(.46)*smoothstep(.91,1.,r),1.);
+}`);
+const sky=program(`attribute vec3 pos;
+uniform vec3 sky,mist;uniform float shift;varying vec3 rgb;
+void main(){rgb=mix(mist,sky,clamp(pos.y*.85+.28+shift,0.,1.));gl_Position=vec4(pos.xy,.99999,1.);}`,`varying vec3 rgb;void main(){gl_FragColor=vec4(rgb,1.);}`);
+function transform(x=0,y=0,z=0,a=0,s=1){
+ let c=cos(a)*s,b=sin(a)*s;return new Float32Array([c,0,-b,0,0,s,0,0,b,0,c,0,x,y,z,1])
+}
+const unit=transform();
+function camera(x,y,z,yaw,pitch,fov=1.05){
+ let c=cos(yaw),s=sin(yaw),u=cos(pitch),v=sin(pitch),h=1/Math.tan(fov*.5),w=h*aspect;
+ let rx=c*w,rz=-s*w,ux=-s*v*h,uy=u*h,uz=-c*v*h,fx=s*u,fy=v,fz=c*u;
+ let d=-x*fx-y*fy-z*fz,q=1.002;
+ return new Float32Array([rx,ux,q*fx,fx,0,uy,q*fy,fy,rz,uz,q*fz,fz,-rx*x-rz*z,-ux*x-uy*y-uz*z,q*d-.16,d])
+}
+let seed=716;
+function rand(){seed=seed*16807%2147483647;return seed/2147483647}
+const colors={};
+function col(n){return Array.isArray(n)?n:colors[n]||(colors[n]=[(n>>16&255)/255,(n>>8&255)/255,(n&255)/255])}
+function shade(n,a){let c=col(n);return [c[0]*a,c[1]*a,c[2]*a]}
+let data=[];
+function tri(a,b,c,k){
+ let v=col(k);
+ data.push(a[0],a[1],a[2],v[0],v[1],v[2],b[0],b[1],b[2],v[0],v[1],v[2],c[0],c[1],c[2],v[0],v[1],v[2])
+}
+function quad(a,b,c,d,k){tri(a,b,c,k);tri(a,c,d,k)}
+function box(x,y,z,w,h,d,k){
+ let l=x-w/2,r=x+w/2,b=y-h/2,t=y+h/2,f=z-d/2,g=z+d/2;
+ let a=[l,b,f],A=[l,t,f],p=[r,b,f],P=[r,t,f],q=[r,b,g],Q=[r,t,g],m=[l,b,g],M=[l,t,g];
+ quad(A,P,Q,M,shade(k,1.09));quad(a,p,P,A,k);quad(p,q,Q,P,shade(k,.77));quad(m,q,Q,M,shade(k,.8));quad(a,m,M,A,shade(k,.91));quad(a,p,q,m,shade(k,.63))
+}
+function ring(x,z,y,r,n=10,d=r,tw=0){
+ let pts=[];for(let i=0;i<n;i++){let a=TAU*i/n+tw;pts.push([x+r*sin(a),y,z+d*cos(a)])}return pts
+}
+function join(a,b,k,lit=1){
+ for(let i=0;i<a.length;i++){let j=(i+1)%a.length,t=TAU*(i+.5)/a.length;
+ quad(a[i],a[j],b[j],b[i],shade(k,lit?(.88-.17*sin(t)-.12*cos(t)):1))}
+}
+function disk(x,y,z,w,d,k,n=10){
+ let a=ring(x,z,y,w,n,d);for(let i=0;i<n;i++)tri(a[i],a[(i+1)%n],[x,y,z],k)
+}
+function cone(x,y,z,r,h,k,n=8,top=0){
+ let a=ring(x,z,y,r,n),b=ring(x,z,y+h,top,n);
+ if(top){join(a,b,k);disk(x,y+h,z,top,top,shade(k,1.08),n)}
+ else for(let i=0;i<n;i++)tri(a[i],a[(i+1)%n],b[i],shade(k,1-.16*sin(TAU*i/n)-.1*cos(TAU*i/n)))
+}
+function egg(x,y,z,w,h,d,k,n=8){
+ let a=ring(x,z,y-h*.55,w*.84,n,d*.84),b=ring(x,z,y+h*.17,w,n,d),c=ring(x,z,y+h*.77,w*.68,n,d*.68);
+ join(a,b,shade(k,.96));join(b,c,shade(k,1.11));
+ for(let i=0;i<n;i++){let j=(i+1)%n;tri(a[i],a[j],[x,y-h,z],shade(k,.72));tri(c[i],c[j],[x,y+h,z],shade(k,1.09))}
+}
+function upload(a){let b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(a),gl.STATIC_DRAW);return b}
+function mesh(build){data=[];build();let m={b:upload(data),n:data.length/6};data=[];return m}
+function group(m,a){return {...m,items:a,buf:upload(a.flat())}}
+let draws=0,faces=0;
+function draw(m,model=unit,prog=solid){
+ gl.bindBuffer(gl.ARRAY_BUFFER,m.b);
+ gl.vertexAttribPointer(0,3,gl.FLOAT,false,24,0);gl.vertexAttribPointer(1,3,gl.FLOAT,false,24,12);
+ if(prog.model)gl.uniformMatrix4fv(prog.model,false,model);
+ let times=m.items?m.items.length:1;faces+=m.n*times/3;
+ if(m.items&&inst){
+  gl.bindBuffer(gl.ARRAY_BUFFER,m.buf);gl.enableVertexAttribArray(2);gl.vertexAttribPointer(2,4,gl.FLOAT,false,16,0);
+  inst.vertexAttribDivisorANGLE(2,1);inst.drawArraysInstancedANGLE(gl.TRIANGLES,0,m.n,times);inst.vertexAttribDivisorANGLE(2,0);gl.disableVertexAttribArray(2);draws++
+ }else if(m.items){
+  for(let it of m.items){gl.vertexAttrib4f(2,...it);gl.drawArrays(gl.TRIANGLES,0,m.n);draws++}
+ }else{gl.vertexAttrib4f(2,0,0,0,1);gl.drawArrays(gl.TRIANGLES,0,m.n);draws++}
+}
+const sand=0xf5d591,grass=0x94cc60,wood=0x995538,cream=0xfff0cc,navy=0x28445b,red=0xe34c38,rock=0x889a9d;
+const huts=[[-8,2,0xe95b44],[-13,7,0x327fac],[-7,10,0xf6a736],[1,15,0x2a9593]];
+const ponds=[[24,10,4.7],[-25,-9,4],[12,29,5],[-10,32,5.5],[30,-16,3.8]];
+const ducks=[[7.9,-11.6,'Sunrise Beach'],[-10,5,'Fishing Village'],[5,14,'Waterfall Cave'],[23,7.5,'Beacon Isle'],[29,-7,'Sailor’s Buoy']];
+const shells=[[11,-11],[-3,-14],[-16,1],[0,9],[7,19],[15,8],[24,13],[15,-4]];
+const switches=[[12,6,0xf05340],[12,8,0xffcb38],[12,10,0x4686d6]];
+const trees=[[-4,-11,1.3],[1,-10,1.4],[2,2,1.2],[11,1,1.35],[13,3,1.1],[16,5,1.2],[-12,-5,1.4],[-14,-3,1.25],[-15,9,1],[-12,12,1.7],[-3,12,1.2],[-1,11,1],[3,12,1.05],[8,11,1.3],[10,14,1.15],[-7,15,1.4],[-4,16,1.6],[3,18,1.4],[11,13,1.1],[-17,4,1],[-8,-7,1.05],[8,4,1.1],[12,-5,1.05],[12,-2,1.2],[8,8,1.45],[8,16,1.2],[4,9,1]];
+const blocks=[];
+const skyMesh=mesh(()=>quad([-1,-1,0],[1,-1,0],[1,1,0],[-1,1,0],0));
+const ocean=mesh(()=>{
+ for(let i=-12;i<12;i++)for(let j=-12;j<12;j++){
+  let x=4*i,z=j*4;
+  let k=shade(0x24b8c2,.93+rand()*.12);
+  tri([x,0,z],[x+4,0,z],[x,0,z+4],k);tri([x+4,0,z],[x+4,0,z+4],[x,0,z+4],shade(k,1.025))
+ }
+});
+function island(x,z,r){
+ let n=r>8?48:20;
+ join(ring(x,z,-.08,r+.55,n),ring(x,z,.58,r-.7,n),sand,0);
+ disk(x,.58,z,r-.7,r-.7,sand,n);
+ join(ring(x,z,.58,r*.82,n),ring(x,z,.73,r*.79,n),0xb3d96e,0);
+ disk(x,.73,z,r*.79,r*.79,grass,n)
+}
+function path(x,z,a,b,w){
+ let d=dist(b-z,a-x),u=w*(b-z)/d,v=-w*(a-x)/d;
+ quad([x-u,.744,z-v],[x+u,.744,z+v],[a+u,.744,b+v],[a-u,.744,b-v],0xe9ca83);
+ disk(a,.746,b,w,w,0xe9ca83)
+}
+function house(x,z,k){
+ let y=.73;
+ blocks.push([x,z,2.1,1.75]);
+ disk(x+.45,y+.025,z+.46,3.1,2.3,0x6da456);
+ box(x,y+1.24,z,3.9,2.5,3.2,cream);
+ let l=x-2.37,r=x+2.37,b=y+2.5,t=b+1.5,f=z-1.99,g=z+1.99;
+ tri([l,b,f],[r,b,f],[x,t,f],shade(k,1.03));tri([l,b,g],[r,b,g],[x,t,g],k);
+ quad([l,b,f],[x,t,f],[x,t,g],[l,b,g],shade(k,1.06));quad([x,t,f],[r,b,f],[r,b,g],[x,t,g],shade(k,.77));
+ box(x,y+.92,z-1.62,.92,1.84,.12,shade(k,.76));box(x+.28,y+.92,z-1.71,.12,.12,.08,0xffca4e);
+ for(let i of [-1,1]){
+  box(x+i*1.22,y+1.45,z-1.64,.77,.94,.13,navy);
+  box(x+i*1.22,y+1.45,z-1.72,.59,.78,.05,0x83dbea);
+  box(x+i*1.22,y+1.45,z-1.76,.055,.8,.04,cream);
+  box(x+i*1.22,y+.96,z-1.8,.87,.09,.26,wood)
+ }
+ box(x+1.2,y+3.45,z+.68,.57,1.6,.57,0xa54a39);
+ box(x+1.2,y+4.27,z+.68,.74,.18,.74,navy);
+ box(x,y+.1,z-1.82,1.33,.22,.52,wood)
+}
+function lighthouse(){
+ let x=24,z=10;
+ blocks.push([x,z,1.62,1.62]);
+ disk(x+.48,.75,z+.34,2,1.85,0x74a264);
+ cone(x,.73,z,1.8,.47,navy,14,1.74);
+ for(let i=0;i<5;i++)cone(x,1.2+i*1.32,z,1.66-i*.12,1.32,i%2?red:cream,14,1.54-i*.12);
+ cone(x,7.8,z,1.57,.29,navy,14,1.57);
+ cone(x,8.09,z,.88,1.54,0xffc247,12,.88);
+ for(let i=0;i<8;i++){let a=TAU*i/8;box(x+.93*sin(a),8.83,z+.93*cos(a),.105,1.52,.105,navy)}
+ cone(x,9.64,z,1.22,1.24,red,12);box(x,11.24,z,.095,1.25,.095,navy);
+ tri([x,11.84,z],[x+1.43,11.5,z],[x,11.16,z],red);
+ box(x,1.91,z-1.57,.89,1.55,.29,navy);box(x,5.06,z-1.32,.56,.81,.19,navy)
+}
+function fences(x,z,n){
+ for(let i=0;i<=n;i++)box(x+i*1.4,1.15,z,.14,.94,.14,wood);
+ for(let y of [1,1.38])box(x+n*.7,y,z,1.45*n,.12,.13,0xc58249)
+}
+const land=mesh(()=>{
+ island(0,3,20);for(let p of ponds)island(...p);
+ path(5,-11,4,-3,1.05);path(4,-3,-5,-1,1);path(-5,-1,-5,7,1);path(-5,7,1,8,.95);
+ path(4,-3,5,7,1.05);path(5,7,5,14,.91);path(5,6,11,8,.88);path(11,8,15.2,9.6,.82);
+ for(let p of huts)house(...p);
+ fences(-10,-.5,2);fences(-4,10,3);fences(6,-6,3);
+ lighthouse();
+ for(let side of [-1,1]){
+  for(let i=0;i<3;i++){
+   let x=5+side*(2.5+i*.62),z=14.5+i*1.5;
+   egg(x,2.25,z,1.65,2.8,1.74,shade(rock,1+i*.06),6);
+   blocks.push([x,z,1.35,1.34])
+  }
+ }
+ egg(5,4.75,14.4,3.1,1.1,1.56,0x8da1aa);
+ egg(5,5.38,14.4,3.3,.62,1.67,0x85be54);
+ box(5,2.38,17.1,4,3.6,.22,0x42c8d6);blocks.push([5,17,2,.25]);
+ disk(5,.78,15.94,1.86,1.48,0x67d9e3);
+ for(let i=0;i<11;i++)box(15+i*.52,.55,-5,.49,.28,2.24,shade(0xbe8049,.93+.12*rand()));
+ for(let i of [15.2,17.5,20.1])for(let s of [-1,1])box(i,.62,-5+s*1.12,.2,1.62,.2,wood);
+ for(let [x,z,k] of switches){cone(x,.75,z,.45,.55,navy,8,.36);cone(x,1.31,z,.39,.2,k,8,.39)}
+ for(let i=0;i<21;i++){
+  let a=i/21*TAU,r=43+rand()*12,x=r*sin(a),z=r*cos(a);
+  cone(x,-1,z,6+rand()*7,4+rand()*9,rand()<.5?0x64979e:0x75b1a3,6)
+ }
+ for(let i=0;i<22;i++){
+  let a=rand()*TAU,r=20.7+rand()*2.2;
+  egg(sin(a)*r,-.15,3+cos(a)*r,.95,.8,.84,0x7d939a,5)
+ }
+});
+const bush=mesh(()=>{
+ disk(.31,.03,.27,1.14,.91,0x6ca052,7);
+ cone(0,0,0,.24,2.8,wood,6,.12);
+ cone(0,1.05,0,1.33,2.27,0x258665,7);
+ cone(0,2,0,1.13,2.15,0x33a36a,7);
+ cone(0,3.02,0,.87,1.95,0x69be66,7)
+});
+const forest=group(bush,trees.map(([x,z,s])=>[x,.73,z,s]));
+for(let [x,z,s] of trees)blocks.push([x,z,s*.24,s*.24]);
+const flower=mesh(()=>{
+ tri([-.25,0,0],[0,.36,0],[.09,0,0],0x478a43);tri([0,0,0],[.26,.27,0],[.07,0,.09],0x49833b);
+ cone(0,.27,0,.108,.13,0xffea87,5)
+});
+const meadow=group(flower,Array.from({length:105},()=>{
+ let a=rand()*TAU,r=rand()*15;return [sin(a)*r,.75,3+cos(a)*r,.66+rand()*.92]
+}));
+const cloud=mesh(()=>{
+ egg(0,0,0,2.8,.94,1.54,0xfffdef,6);egg(-1.3,.55,0,1.35,1.15,1.27,0xfffffb,6);egg(2.2,.15,0,1.67,.67,1,0xfffdf5,6)
+});
+const clouds=group(cloud,Array.from({length:14},(_,i)=>[sin(i*.45)*36,6+rand()*7,cos(i*.45)*36,.67+rand()]));
+const bridgeMesh=mesh(()=>{
+ for(let i=0;i<10;i++)box(i*.51,0,0,.49,.18,2.25,shade(0xc28648,i%2?1:.9));
+ for(let z of [-1.04,1.04]){
+  box(2.25,.75,z,5,.1,.12,wood);
+  for(let i=0;i<4;i++)box(i*1.5,.4,z,.15,1.12,.15,wood)
+ }
+});
+const boatMesh=mesh(()=>{
+ box(0,.38,0,1.65,.42,2.83,0xd95636);box(0,.61,0,1.68,.14,2.87,cream);
+ box(0,1.97,0,.095,3.6,.095,wood);
+ tri([.12,3.61,0],[.12,1.1,0],[1.68,1.1,0],0xffda67);
+ tri([-.1,3.26,0],[-.1,1.1,0],[-1.28,1.1,0],0xfff0cb)
+});
+function bird(k){
+ return mesh(()=>{
+ egg(0,.48,0,.54,.42,.7,k);
+ egg(0,.96,-.36,.44,.44,.43,k);
+ box(0,.88,-.8,.42,.13,.29,0xff8a30);
+ for(let i of [-1,1]){
+  egg(i*.205,1.035,-.724,.057,.071,.061,0x263244,6);
+  egg(i*.47,.52,.06,.17,.22,.45,shade(k,.96),6);
+  box(i*.2,.069,-.12,.21,.115,.33,0xf39137)
+ }
+ })
+}
+const duck=bird(0xffda42),parent=bird(0xfff3d9);
+const shadow=mesh(()=>disk(0,0,0,.66,.54,0xb9975e,10));
+const shell=mesh(()=>{egg(0,.16,0,.23,.17,.19,0xff9978,6);box(0,.27,0,.07,.07,.41,cream)});
+const sparkle=mesh(()=>{cone(0,0,0,.16,.29,0xffea5e,5);cone(0,0,0,.16,-.29,0xffcb41,5)});
+const foam=mesh(()=>box(0,0,0,.065,.75,.05,0xbffff6));
+const halo=mesh(()=>egg(0,0,0,.62,.62,.62,0xffe26b));
+const marker=mesh(()=>{cone(0,0,0,.88,.53,red,10,.64);cone(0,.53,0,.65,.16,cream,10,.63)});
+gl.enableVertexAttribArray(0);gl.enableVertexAttribArray(1);
+gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);
+const bow=mesh(()=>{box(0,.44,.55,1.58,.38,2.4,red);box(0,.7,1.7,1.6,.18,.2,cream)});
+const bugs=mesh(()=>{for(let i=0;i<95;i++)box(rand()*26-13,1+rand()*2,rand()*25-9,.048,.048,.048,[3,3,1])});
+const sun=mesh(()=>egg(0,0,0,2.4,2.4,2.4,[3.2,2.8,1.3],14));
+const stars=mesh(()=>{for(let i=0;i<200;i++){
+ let a=rand()*TAU,h=rand()*29+6,x=sin(a)*39,z=cos(a)*39;
+ box(x,h,z,.1,.1,.1,[5,6,6])
+}});
+const ripple=mesh(()=>{for(let i=0;i<24;i++){let a=TAU*i/24;box(sin(a),0,cos(a),.12,.09,.12,[3,3,1])}});
+let daytime=-1,clock=0,bridge=0,found=0,picked=0,signal=0;
+function render(cam,t,light){
+ let [x,y,z,yaw,pitch]=cam,vp=camera(...cam);
+ let warm=Math.max(0,1-abs(light-.6)*3);
+ let mist=[.97-light*.84,.93-light*.75-warm*.16,.79-light*.49],tint=[1-light*.68,1-.72*light-.08*warm,1-.57*light-.14*warm];
+ let zenith=[.17+.54*warm-light*.12,.65-.57*light,.91-.68*light];
+ draws=faces=0;
+ gl.viewport(0,0,canvas.width,canvas.height);gl.clearColor(...mist,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+ function use(p){
+  gl.useProgram(p.p);gl.uniformMatrix4fv(p.vp,false,vp);gl.uniform3f(p.eye,x,y,z);gl.uniform3f(p.tint,...tint);gl.uniform3f(p.mist,...mist);gl.uniform1f(p.time,t)
+ }
+ use(solid);draw(land);draw(forest);draw(meadow);draw(clouds,transform(sin(t*.04)*2,0,0));
+ draw(bridgeMesh,transform(16,bridge*.81-.26,10));
+ if(!aboard)draw(boatMesh,transform(boatX,.04*sin(t),boatZ,aboard?yaw:.38));draw(marker,transform(29,.03*sin(2*t),-7));
+ draw(parent,transform(3,.75,-13,-2.2,1.25));
+ ducks.forEach(([a,b],i)=>{
+  let done=found&(1<<i);
+  if(done){a=3+sin(i*1.26)*1.6;b=-13+cos(i*1.26)*1.5}
+  let h=done?.76:[.59,.75,.76,.76,.7][i],s=i===0&&!done?1.15:.81;
+  draw(shadow,transform(a,h+.011,b,0,s));
+  draw(duck,transform(a,h+.04+.047*sin(t*3+i),b,Math.atan2(a-x,b-z)+.13*sin(t),s));
+  if(!done&&mode==='play'&&i===reply&&t<until)draw(ripple,transform(a,h+1.55+(t%1),b,t,.35+t%1));
+  if(!done&&dist(x-a,z-b)>4)draw(sparkle,transform(a,h+1.87+.18*sin(t*3+i),b,t,.89))
+ });
+ shells.forEach(([a,b],i)=>{if(!(picked&(1<<i)))draw(shell,transform(a,.74+.05*sin(t*2),b,t))});
+ for(let i=0;i<9;i++)draw(foam,transform(3.6+i*.35,1+((10+i*.77-t*3%3)%3),16.93));
+ if(signal===3)draw(halo,transform(24,8.84,9.47));
+ if(aboard)draw(bow,transform(x,0,z,yaw));if(light>.45)draw(bugs,transform(.3*sin(t),.25*sin(t*2),0));for(let i=0;i<signal;i++)draw(sparkle,transform(12,2,6+i*2,t));
+ if(light>.69)draw(stars,transform(x,0,z));draw(sun,transform(x+17,14-6*warm,z+23));
+ use(sea);draw(ocean,unit,sea);
+ gl.useProgram(sky.p);gl.uniform3f(sky.sky,...zenith);gl.uniform3f(sky.mist,...mist);gl.uniform1f(sky.shift,pitch*1.6);draw(skyMesh,unit,sky)
+}
+let aspect=.62,t=0,last=0,mode='intro',px=6.85,pz=-15,yaw=.11,pitch=-.055,boatX=21,boatZ=-5,aboard=false,won=false;
+let keys={},drag=null,msgUntil=0,ac=null,db=null,dirty=false,saveTime=0,touch=navigator.maxTouchPoints>0;
+const home=[6.85,2.1,-15,.11,-.055],near=(a,b)=>dist(px-a,pz-b),count=n=>n.toString(2).split('1').length-1;
+function resize(){aspect=canvas.clientHeight/Math.max(1,canvas.clientWidth)||.62}
+resize();window.addEventListener('resize',resize);
+function state(){return {px,pz,yaw,pitch,daytime,clock,found,picked,signal,aboard,boatX,boatZ,won}}
+function restore(s){
+ if(!s||mode!='intro'||dirty)return;
+ ({px,pz,yaw,pitch,daytime,clock,found,picked,signal,aboard,boatX,boatZ,won}=s);
+ bridge=+(signal===3);$('start').textContent='Continue'
+}
+function save(){
+ dirty=true;saveTime=t;
+ let s=state();
+ try{localStorage.setItem('island1',JSON.stringify(s))}catch(e){}
+ try{if(db)db.transaction('game','readwrite').objectStore('game').put(s,1)}catch(e){}
+}
+let saved;
+try{saved=JSON.parse(localStorage.getItem('island1'));restore(saved)}catch(e){}
+try{
+ let req=indexedDB.open('duckIsland',1);
+ req.onupgradeneeded=()=>req.result.createObjectStore('game');
+ req.onsuccess=()=>{db=req.result;if(!saved){let q=db.transaction('game').objectStore('game').get(1);q.onsuccess=()=>restore(q.result)}}
+}catch(e){}
+function chirp(freq=650,pan=0){
+ if(!ac)return;
+ let o=ac.createOscillator(),g=ac.createGain(),a=ac.currentTime;
+ o.type='triangle';o.frequency.value=freq;o.frequency.exponentialRampToValueAtTime(freq*.56,a+.18);
+ g.gain.value=.07;g.gain.exponentialRampToValueAtTime(.0001,a+.22);o.connect(g);
+ if(ac.createStereoPanner){let p=ac.createStereoPanner();p.pan.value=pan;g.connect(p);p.connect(ac.destination)}else g.connect(ac.destination);
+ o.start();o.stop(a+.24)
+}
+function say(s){$('banner').textContent=s;msgUntil=t+3;show('banner',true)}
+function wet(x,z){return dist(x,z-3)>20.25&&!ponds.some(([a,b,r])=>dist(x-a,z-b)<r+.27)&&!(x>15&&x<20.5&&abs(z+5)<1.1)&&!(bridge>=1&&x>16&&x<21&&abs(z-10)<1)}
+function ok(x,z){return abs(x)<36&&abs(z)<36&&(!aboard||wet(x,z))&&!blocks.some(([a,b,w,h])=>abs(a-x)<w+.16&&abs(b-z)<h+.16)}
+function next(){
+ let i=ducks.findIndex((p,i)=>!(found&1<<i));
+ if(i<0&&aboard)return [19,-5,'Pier • E to swim'];if(i<0)return [3,-13,won?'Family beach':'Return to Mama'];
+ if(i===3&&signal<3)return [12,6+signal*2,'Light '+['red','gold','blue'][signal]+' • E'];
+ if(i===4&&!aboard)return [boatX,boatZ,'Board boat • E'];
+ return ducks[i]
+}
+function action(){
+ if(aboard)return 'Swim';
+ if(near(boatX,boatZ)<3)return 'Board';
+ if(switches.some(([a,b])=>near(a,b)<1.7))return 'Light';
+ return 'Call'
+}
+function interact(){
+ if(mode!='play')return;
+ let a=action();
+ if(aboard){aboard=false;boatX=px;boatZ=pz;say('Swimming • E near the boat to board')}
+ else if(a==='Board'){px=boatX;pz=boatZ;aboard=true;yaw=Math.atan2(29-px,-7-pz);say('Sailing • E to leave the boat')}
+ else if(a==='Light'){
+  let i=[0,1,2].sort((a,b)=>near(12,6+a*2)-near(12,6+b*2))[0];
+  if(i===signal){signal++;chirp();say(signal===3?'Beacon lit! The bridge is rising.':'Next light • '+(signal===1?'gold':'blue'))}
+  else say(signal===3?'The lighthouse is shining.':'From the beach • red, gold, blue')
+ }else{chirp(420);collect(3);if(msgUntil<t)quack()}
+ save()
+}
+function collect(radius){
+ ducks.forEach(([a,b],i)=>{
+  if(found&1<<i||near(a,b)>radius)return;
+  if(i===3&&signal<3||i===4&&!aboard){if(t>msgUntil)say(i===3?'Light the three switches first.':'Bring the sailboat from the pier.');return}
+  found|=1<<i;chirp(880);say(count(found)+'/5 safe • '+(found===31?'Return to Mama!':'On the way home!'));save()
+ });
+ shells.forEach(([a,b],i)=>{if(!(picked&1<<i)&&near(a,b)<1){picked|=1<<i;say('Pink shell • '+count(picked)+' of 8');chirp(1200);save()}});
+ if(found===31&&!won&&near(3,-13)<2.5){won=true;save();panel('Home together','<p>All five ducklings are safe. You collected '+count(picked)+' of 8 shells.</p>',[['Keep exploring',play],['Play again',reset]])}
+}
+let eye=2.1;
+function step(dt){
+ const axis=(a,b)=>(keys[a]?1:0)-(keys[b]?1:0);
+ yaw+=axis('arrowright','arrowleft')*dt*2;pitch=clamp(pitch+axis('arrowup','arrowdown')*dt,-1.25,1.22);
+ let f=axis('w','s'),r=axis('d','a'),swim=wet(px,pz),speed=(aboard?7:swim?2.3:4.2)*dt/Math.max(1,dist(f,r));
+ let x=px+speed*(f*sin(yaw)+r*cos(yaw)),z=pz+speed*(f*cos(yaw)-r*sin(yaw));
+ if(ok(x,pz))px=x;if(ok(px,z))pz=z;
+ if(aboard){boatX=px;boatZ=pz}
+ eye+=((aboard?1.82:swim?.61:2.14)-eye)*Math.min(1,dt*9);
+ collect(1.7);if(mode!='play')return;
+ if(t-saveTime>2&&(f||r))save();
+ let [a,b,name]=next(),angle=Math.atan2(a-px,b-pz)-yaw,s=Math.atan2(sin(angle),cos(angle));
+ $('counts').textContent='Ducklings '+count(found)+'/5   ·   Shells '+count(picked)+'/8   ·   '+(aboard?'Sailing':swim?'Swimming':'Walking');
+ $('task').textContent=(abs(s)<.24?'↑ Ahead':s>0?'→ Right':'← Left')+'   '+name+'   '+Math.round(near(a,b))+' m';
+ $('act').textContent=action()+(touch?'':'  [E]');show('banner',msgUntil>t);
+ if(ac&&Math.floor(t/5)!==Math.floor((t-dt)/5))chirp(1700+420*sin(t),sin(t))
+}
+function screen(m){
+ if(mode==='play')save();
+ keys={};drag=null;mode=m;
+ if(document.pointerLockElement)document.exitPointerLock();
+ for(let id of ['hud','aim','options','act','touch'])show(id,m==='play'&&(id!='touch'||touch));
+ show('modal',m==='panel');show('intro',m==='intro');show('banner',false);show('hint',m==='tour')
+}
+function play(){screen('play')}
+function reset(){
+ px=home[0];pz=home[2];yaw=home[3];pitch=home[4];boatX=21;boatZ=-5;aboard=won=false;
+ daytime=-1;clock=0;found=picked=bridge=signal=msgUntil=0;save();play()
+}
+function panel(title,body,items){
+ screen('panel');$('modal').innerHTML='<div class="kicker">DUCK ISLAND</div><h2>'+title+'</h2>'+body;
+ items.forEach(([label,fn],i)=>{let b=document.createElement('button');b.textContent=label;b.onclick=fn;if(!i)b.className='primary';$('modal').appendChild(b)})
+}
+function menu(){
+ panel('Island guide','<p>Walk with WASD. Drag or use arrows to look. Approach a duckling or press E to call it. Light red, gold and blue in order. Board at the east pier to reach the buoy.</p><p class="small">Q calls the nearest duckling. J opens the journal. M opens the map. Esc pauses. Progress saves locally.</p>',[
+ ['Resume',play],['Journal',journal],['Quack',()=>{play();quack()}],['Map',mapView],['Flyover',tour],['Time • '+(daytime<0?'Auto':daytime===0?'Day':daytime===1?'Night':'Dusk'),()=>{daytime=daytime<0?0:daytime===0?.58:daytime===1?-1:1;play();save()}],
+ ['Touch '+(touch?'on':'off'),()=>{touch=!touch;play()}],['Sound '+(ac?'on':'off'),()=>{try{if(ac){ac.close();ac=null}else{ac=new AudioContext();chirp()}play()}catch(e){play();say('Audio unavailable')}}],
+ ['Mouse lock',()=>{play();try{canvas.requestPointerLock()}catch(e){say('Drag to look')}}],
+ ['New game',()=>panel('Start over?','<p>Clear this island’s progress?</p>',[['Cancel',menu],['Reset',reset]])]])
+}
+function mapView(){
+ panel('Island chart','<canvas id="map" width="420" height="350"></canvas><p class="small">White arrow • you &nbsp; Yellow • ducklings &nbsp; Red • boat</p>',[['Resume',play],['Journal',journal],['Guide',menu]]);
+ let c=$('map').getContext('2d');c.fillStyle='#267998';c.fillRect(0,0,420,350);
+ let X=x=>198+x*4.5,Y=z=>177-z*4.5;
+ function dot(x,z,r,k){c.beginPath();c.arc(X(x),Y(z),r,0,TAU);c.fillStyle=k;c.fill()}
+ for(let [x,z,r] of [[0,3,20],...ponds]){dot(x,z,r*4.5,'#ffdea0');dot(x,z,r*3.6,'#80bf76')}
+ c.fillStyle='#103848';c.font='bold 13px Arial';c.fillText('Village',121,147);c.fillText('Cave',201,104);c.fillText('Home',174,234);
+ c.fillStyle='white';c.fillText('Beacon',284,104);c.fillText('N ↑',380,26);
+ ducks.forEach(([x,z],i)=>{if(!(found&1<<i))dot(x,z,6,'#ffe546')});
+ switches.forEach(([x,z,k],i)=>dot(x,z,4,i<signal?'white':'#'+k.toString(16)));dot(boatX,boatZ,5,'#fe6249');
+ c.translate(X(px),Y(pz));c.rotate(yaw);c.beginPath();c.moveTo(0,-11);c.lineTo(7,7);c.lineTo(-7,7);c.closePath();c.strokeStyle='#20384f';c.lineWidth=3;c.stroke();c.fillStyle='white';c.fill()
+}
+let route=[[7,2.1,-16,.1,-.07,0],[1,8,-9,-.6,-.52,0],[-4,10,3,-.55,-.72,.1],[-3,8,13,1.3,-.54,.48],[10,6,9,1.7,-.36,.63],[21,8,1,.32,-.23,1],[32,9,5,-1.28,-.43,.88],[30,5,-11,-.84,-.25,0]];
+let samples=[],begin,prev,result;
+function tour(){screen('tour');samples=[];begin=prev=null}
+function fly(now){
+ if(begin===null)begin=now+1000;
+ let ms=Math.max(0,now-begin);
+ if(now>=begin){if(prev!==null)samples.push(now-prev);prev=now}
+ if(ms>=21000&&samples.length){
+  let sorted=samples.slice().sort((a,b)=>a-b),p=q=>+sorted[Math.ceil(q*sorted.length)-1].toFixed(2);
+  result={route:1,width:canvas.width,height:canvas.height,instanced:!!inst,fps:+(1000*samples.length/samples.reduce((a,b)=>a+b,0)).toFixed(2),p50:p(.5),p95:p(.95),p99:p(.99),framesMs:samples};
+  panel('Island flyover','<p>'+result.fps+' FPS • '+samples.length+' frames</p><p>Frame times in ms<br>Median '+p(.5)+' · P95 '+p(.95)+' · P99 '+p(.99)+'</p><p class="small">640 × 360 · '+(inst?'Instanced':'Individual draws')+' · '+faces+' triangles in '+draws+' draws on the final frame</p>',[['Explore',play],['Run again',tour],['Save JSON',()=>{let a=document.createElement('a');a.download='island.json';a.href='data:application/json;charset=utf-8,'+encodeURIComponent(JSON.stringify(result));a.click()}]]);
+  return
+ }
+ let j=Math.min(6.9999,ms/3000),k=Math.floor(j),cam=route[k].map((v,i)=>v+(route[k+1][i]-v)*(j-k));
+ let old=[found,picked,signal,bridge,aboard,boatX,boatZ];
+ found=picked=0;signal=3;bridge=1;aboard=false;boatX=21;boatZ=-5;
+ try{render(cam.slice(0,5),ms*.001,cam[5])}finally{[found,picked,signal,bridge,aboard,boatX,boatZ]=old}
+ $('hint').textContent='Flyover   '+(now<begin?'Warming up':Math.ceil((21000-ms)/1000)+' s remaining')+'   ·   Esc to exit'
+}
+$('start').onclick=play;$('mapBtn').onclick=mapView;$('menu').onclick=menu;$('tour').onclick=tour;$('act').onclick=interact;
+window.addEventListener('keydown',e=>{
+ let k=e.key.toLowerCase();if(k==='escape'&&!e.repeat){mode==='panel'?play():menu();return}
+ if(mode!=='play')return;
+ if(k==='j')journal();else if(k==='q'&&!e.repeat)quack();else if(k==='m')mapView();else if(k==='e'&&!e.repeat)interact();else keys[k]=true;
+ if(k.startsWith('arrow'))e.preventDefault()
+});
+window.addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+window.addEventListener('blur',()=>{keys={};drag=null;if(mode==='play')save()});
+for(let el of document.querySelectorAll('[data-key]')){
+ let key=el.getAttribute('data-key');
+ el.onpointerdown=e=>{keys[key]=true;el.setPointerCapture?.(e.pointerId)};
+ el.onpointerup=el.onpointercancel=el.onlostpointercapture=()=>keys[key]=false
+}
+canvas.onpointerdown=e=>{drag=[e.clientX,e.clientY,e.pointerId];canvas.setPointerCapture?.(e.pointerId)};
+canvas.onpointerup=canvas.onpointercancel=()=>drag=null;
+function look(dx,dy){if(mode==='play'){yaw+=dx*.005;pitch=clamp(pitch-dy*.005,-1.25,1.22)}}
+canvas.onpointermove=e=>{if(drag&&drag[2]===e.pointerId&&!document.pointerLockElement){look(e.clientX-drag[0],e.clientY-drag[1]);drag=[e.clientX,e.clientY,e.pointerId]}};
+document.addEventListener('mousemove',e=>{if(document.pointerLockElement)look(e.movementX,e.movementY)});
+screen('intro');
+function frame(){
+ let now=performance.now(),dt=clamp((now-last)*.001,0,.12);last=now;
+ if(mode==='tour')fly(now);
+ else if(mode!=='panel'){
+  t+=dt;
+  if(mode==='play'){clock+=dt;if(signal===3)bridge=Math.min(1,bridge+dt*.6);step(dt)}
+  render(mode==='intro'?home:[px,eye,pz,yaw,pitch],t,mode==='intro'?0:daytime<0?.5-.5*cos(clock*TAU/240):daytime)
+ }
+ requestAnimationFrame(frame)
+}
+requestAnimationFrame(frame)
+const names=['Pip','Dot','Fern','Sunny','Skipper'];
+const clues=['Look along the sand near Mama.','Search between the village cottages.','Follow the path under the stone arch.','Light red, gold and blue, then cross the bridge.','Take the sailboat from the east pier to the red buoy.'];
+let reply=-1,until=0;
+function quack(){
+ if(mode!=='play')return;
+ chirp(460);
+ reply=-1;let best=Infinity;
+ ducks.forEach(([a,b],i)=>{if(!(found&1<<i)&&near(a,b)<best){reply=i;best=near(a,b)}});
+ if(reply<0){say(won?'Five happy quacks from the beach!':'Mama is waiting on the beach.');return}
+ let [a,b]=ducks[reply],angle=Math.atan2(a-px,b-pz)-yaw,side=sin(angle);
+ until=t+5;
+ say(names[reply]+' answers '+(cos(angle)<-.82?'behind you':abs(side)<.27?'straight ahead':side>0?'to your right':'to your left')+' • '+Math.round(best)+' m');
+ setTimeout(()=>{if(mode==='play')chirp(990,side)},320)
+}
+function journal(){
+ panel('Rescue journal',ducks.map(([x,z,place],i)=>'<p><b>'+names[i]+' · '+place+'</b><br><span class="small">'+(found&1<<i?'Safe with Mama':clues[i])+'</span></p>').join('')+'<p>Shells '+count(picked)+'/8 · Beacon lights '+signal+'/3</p>',[['Resume',play],['Quack',()=>{play();quack()}],['Map',mapView]])
+}
+</script></body></html>

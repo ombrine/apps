@@ -1,0 +1,119 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Planner</title><style>
+*{box-sizing:border-box}body{margin:0;background:#386262;color:#14263c;font:14px Arial,sans-serif}
+main{width:948px;max-width:100%;margin:16px auto;padding:6px;border:2px outset #fff;background:#d6d9df;box-shadow:5px 5px #204548}
+header{background:#193480;color:white;padding:8px 10px;font-weight:bold;letter-spacing:1px}
+#note{float:right;font-weight:normal;font-size:13px;letter-spacing:0}
+nav{padding:5px 0;line-height:34px}button,input,textarea,select{font:14px Arial,sans-serif;color:#14263c;border:2px inset white;background:white;padding:5px 8px;max-width:100%}
+button{border:2px outset white;background:#d6d9df;cursor:pointer;touch-action:manipulation}
+button:hover{background:#ebeff7}button:active,button.on{border-style:inset;background:white;color:#163a9b}
+button:disabled{color:#727988}button:focus-visible{outline:2px solid #ee9b27}footer{margin-top:5px;padding:5px 8px;border:2px inset white;font-size:13px}
+.right{float:right}.sunken{border:2px inset white;background:white;overflow:auto}h4{background:#c0c6d0;margin:0;padding:7px;letter-spacing:1px}
+@media(max-width:700px){main{margin:0 auto;padding:3px}.right{float:none}header{font-size:13px}#note{font-size:11px}}
+section{display:flex;flex-wrap:wrap}#days{flex:1;min-width:300px;line-height:0}#days button,#days span{display:inline-block;width:14.28%;vertical-align:top}#days button{font-size:17px;height:70px}#days span{text-align:center;background:#bec5d0;padding:14px 0}#days small{display:block;color:#126557;font-size:12px;padding-top:5px}aside{width:285px;padding-left:8px}#tasks{height:260px;padding:5px}#tasks div{padding:5px 0;border-bottom:1px solid #ddd;overflow-wrap:anywhere}#month{display:inline-block;width:178px;text-align:center;font-size:18px}#task{width:100%}#tasks button{padding:3px 5px;margin-right:5px}header{background:#903331}
+
+body{background:#eff3f9;color:#19263c;font:14px system-ui,Arial,sans-serif}
+main{background:white;border:1px solid #dfe6f0;box-shadow:0 5px 20px #243f6410;border-radius:18px;padding:14px;margin:12px auto}
+header{background:white;color:#182538;letter-spacing:0;font-size:19px;padding:0 0 11px;border-bottom:1px solid #e6ebf2;line-height:32px}
+header img{width:32px;height:32px;border-radius:8px;vertical-align:middle;margin-right:10px}
+header .subtitle{font-size:14px;font-weight:normal;color:#52637b;padding-left:10px}
+header #note,header #save{font-size:12px;font-weight:bold;color:#b93a57;background:#ffeaf0;padding:0 10px;line-height:26px;margin-top:3px;border-radius:15px}
+nav{padding:9px 0}
+button,input,textarea,select{font-family:system-ui,Arial,sans-serif;border:1px solid #d7dfea;border-radius:8px;color:#25344a;background:white}
+button,select{cursor:pointer}button{font-weight:500;min-height:0}
+button:hover,button:active{background:#ffeaf0;border-color:#b93a57}
+button.on,button.on:hover{border:1px solid #b93a57;background:#b93a57;color:white}
+button:disabled{background:#f8f9fb;color:#8995a8;border-color:#edf0f5}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #b93a57;outline-offset:1px}
+nav button,nav input,nav select{min-height:32px;margin:2px 0}
+nav #example{background:#ffeaf0;border-color:#ffeaf0;color:#b93a57;font-weight:bold}
+.sunken{border:1px solid #e0e6ee;border-radius:10px}
+h4{background:#f1f5fa;border-radius:7px;color:#4c5f78;letter-spacing:.3px}
+footer{border:0;color:#586b83;padding:8px 3px 2px}
+
+#days span{background:#f6f7fb;color:#65728c;font-weight:bold}
+#days button{border:1px solid white;background:#f3f5fa}
+#days button:hover{background:#ffeaf0}#days button.on{background:#b93a57;color:white}
+#days button.on small{color:white}#month{font-weight:bold}#tasks div{border-color:#e3e7ed}
+
+@media(max-width:850px){main{margin:0 auto;padding:8px;border:0;border-radius:0}header{font-size:17px;padding-bottom:7px}}
+@media(max-width:530px){header .subtitle{display:none}header #note,header #save{max-width:60%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+
+@media screen and (prefers-color-scheme: dark) {
+ :root{color-scheme:dark}
+ body{background:#101620;color:#e5edf7}
+ main,header{background:#192230;color:#f1f5fb;border-color:#344256;box-shadow:none}
+ header .subtitle,footer{color:#b4c5db}
+ button,select,input,textarea{background:#263449;border-color:#40516a;color:#eef4fc}
+ button:hover,button:active{background:#374c68;border-color:#89baff}
+ button:disabled{background:#1b2636;color:#8495ad;border-color:#2d3b50}
+ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #90c6ff}
+ header #save,header #note,nav #example,h4{background:#263b54;color:#bfdbff;border-color:#405977}
+ .sunken{background:#111b28;border-color:#34465e}
+ a{color:#91caff}
+ #days span{background:#182433;color:#b4c5db}
+ #days button{background:#263449;border-color:#192230}
+ #days button:hover{background:#543247}#days button.on{background:#a53453}
+ #days small{color:#82e6cd}#tasks div{border-color:#34465e}
+}
+</style></head><body><main><header><span id="note">Offline</span><img alt="" src="data:image/jpeg;base64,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">Planner<span class="subtitle">Calendar</span></header>
+<nav><button id="example">Example week</button> <button id="prev">◀</button><b id="month"></b><button id="next">▶</button> <button id="today">Today</button></nav>
+<section><div id="days"></div><aside><h4 id="date"></h4><div class="sunken" id="tasks"></div>
+<p><input id="task" placeholder="Appointment or task" maxlength="160"></p><input id="time" placeholder="HH:MM" size="6"> <label><input id="weekly" type="checkbox"> Weekly</label> <button id="add">Add</button></aside></section>
+<footer>Tick a task to mark it done for this day. The × button removes the entire series. Undo the last change with <button id="undo">Undo</button></footer>
+</main><script>
+'use strict';
+const $=id=>document.getElementById(id);
+function note(s){$('note').textContent=s}
+function read(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}}
+function write(k,v){try{localStorage.setItem(k,JSON.stringify(v));if(location.protocol==='file:')note('Session only');else return true}catch(e){note('Storage full · unsaved')}return false}
+function download(name,data,type){let a=document.createElement('a');a.href='data:'+type+';charset=utf-8,'+encodeURIComponent(data);a.setAttribute('download',name);document.body.appendChild(a);a.click();a.remove()}
+function safe(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function click(id,fn){$(id).onclick=fn}
+const months='January February March April May June July August September October November December'.split(' ');
+let day=new Date(),tasks=read('tasks',[]),past=[];
+function key(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function active(d){return tasks.filter(t=>t.date===key(d)||(t.weekly&&t.date<key(d)&&t.week===d.getDay()))}
+function change(fn){past.push(JSON.stringify(tasks));if(past.length>30)past.shift();fn();save()}
+let snapshot=null;function save(){if(snapshot){render();return}if(write('tasks',tasks))note('Saved locally');render()}
+function render(){
+ let y=day.getFullYear(),m=day.getMonth(),first=(new Date(y,m,1).getDay()+6)%7;
+ $('month').textContent=months[m]+' '+y;$('days').textContent='';$('tasks').textContent='';$('date').textContent=key(day);
+ for(let s of ['Mon','Tue','Wed','Thu','Fri','Sat','Sun']){let h=document.createElement('span');h.textContent=s;$('days').appendChild(h)}
+ for(let i=0;i<42;i++){
+  let d=new Date(y,m,i+1-first),b=document.createElement('button'),n=active(d).filter(t=>!t.done.includes(key(d))).length;
+  b.innerHTML=d.getDate()+'<small>'+(n?n+' due':'&nbsp;')+'</small>';if(d.getMonth()!==m)b.style.color='#788295';
+  if(key(day)===key(d))b.className='on';if(key(d)===key(new Date()))b.style.fontWeight='bold';
+  b.onclick=()=>{day=d;render()};$('days').appendChild(b)
+ }
+ for(let t of active(day).sort((a,b)=>a.time.localeCompare(b.time))){
+  let row=document.createElement('div'),c=document.createElement('button'),del=document.createElement('button'),k=key(day),done=t.done.includes(k);
+  c.textContent=done?'✓':'□';c.onclick=()=>change(()=>{t.done=done?t.done.filter(x=>x!==k):t.done.concat(k)});
+  del.textContent='×';del.onclick=()=>change(()=>tasks.splice(tasks.indexOf(t),1));
+  row.appendChild(c);row.appendChild(del);row.appendChild(document.createTextNode((t.weekly?'↻ ':'')+t.time+' '+t.text));$('tasks').appendChild(row)
+ }
+ if(!active(day).length)$('tasks').textContent='Nothing scheduled yet.';$('undo').disabled=!past.length
+}
+function add(){
+ let text=$('task').value.trim(),time=$('time').value.trim();if(!text)return;
+ if(time&&!/^([01]\d|2[0-3]):[0-5]\d$/.test(time))return note('Use HH:MM');
+ change(()=>tasks.push({date:key(day),week:day.getDay(),weekly:$('weekly').checked,text,time,done:[]}));
+ $('task').value='';$('time').value=''
+}
+click('add',add);$('task').onkeydown=e=>{if(e.key==='Enter')add()};
+click('undo',()=>{if(past.length){tasks=JSON.parse(past.pop());save()}});
+click('today',()=>{day=new Date();render()});
+for(let k of [-1,1])click(k<0?'prev':'next',()=>{day=new Date(day.getFullYear(),day.getMonth()+k,1);render()});
+render()
+
+click('example',()=>{
+ if(snapshot){[day,tasks,past]=snapshot;snapshot=null;$('example').textContent='Example week';note('Your calendar')}
+ else{
+  snapshot=[day,tasks,past];day=new Date();tasks=[];past=[];
+  ['Pack sketchbooks','Walk to Duck Hill','Sketch the pond','Share field notes','Weekly drawing club'].forEach((text,i)=>{
+   let d=new Date(day.getFullYear(),day.getMonth(),day.getDate()+Math.max(0,i-1));
+   tasks.push({date:key(d),week:d.getDay(),weekly:i===4,text,time:['08:30','09:00','10:00','14:00','17:00'][i],done:i?[]:[key(d)]})
+  });$('example').textContent='Return';note('Example week')
+ }
+ render()
+})
+</script></body></html>
