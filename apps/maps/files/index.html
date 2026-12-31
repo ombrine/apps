@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maps</title>
+<!-- Written by Grok 4.7 (AI coding agent) for Ombrine. Apache-2.0. -->
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+body{margin:0;background:#eff3f9;color:#19263c;font:14px system-ui,Arial,sans-serif}
+main{max-width:980px;margin:12px auto;padding:14px;background:#fff;border:1px solid #dfe6f0;border-radius:18px;box-shadow:0 5px 20px #243f6410}
+header{display:flex;align-items:center;gap:10px;padding:0 0 11px;border-bottom:1px solid #e6ebf2}
+header h1{margin:0;font-size:19px}
+header .subtitle{color:#52637b;font-size:14px}
+#note{margin-left:auto;font-size:12px;font-weight:bold;color:#1d5a8a;background:#e4f1fb;padding:0 10px;line-height:26px;border-radius:15px}
+nav{display:flex;flex-wrap:wrap;gap:6px;padding:9px 0}
+button,input{font:14px system-ui,Arial,sans-serif;border:1px solid #d7dfea;border-radius:8px;color:#25344a;background:#fff;padding:6px 10px}
+button{cursor:pointer;font-weight:500}
+button:hover,button:active{background:#e4f1fb;border-color:#1d5a8a}
+button:focus-visible,input:focus-visible{outline:2px solid #1d5a8a;outline-offset:1px}
+#q{flex:1;min-width:160px}
+#mapwrap{position:relative;height:min(68vh,560px);border:1px solid #d7dfea;border-radius:12px;overflow:hidden;background:#d9e4ea;touch-action:none}
+#map{position:absolute;inset:0}
+#map img{position:absolute;width:256px;height:256px;image-rendering:auto;pointer-events:none}
+#cross{position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border:2px solid #1d5a8a;border-radius:50%;pointer-events:none}
+#credit{position:absolute;right:8px;bottom:6px;background:#fffc;padding:2px 6px;border-radius:6px;font-size:11px;color:#334}
+#hits{margin:8px 0 0;padding:0;list-style:none;max-height:140px;overflow:auto}
+#hits button{display:block;width:100%;text-align:left;margin:2px 0}
+footer{color:#586b83;padding:8px 3px 2px}
+@media (prefers-color-scheme:dark){
+  :root{color-scheme:dark}
+  body{background:#101620;color:#e5edf7}
+  main,header{background:#192230;color:#f1f5fb;border-color:#344256;box-shadow:none}
+  header .subtitle,footer{color:#b4c5db}
+  button,input{background:#263449;border-color:#40516a;color:#eef4fc}
+  button:hover,button:active{background:#374c68;border-color:#89baff}
+  button:focus-visible,input:focus-visible{outline-color:#90c6ff}
+  #note{background:#263b54;color:#bfdbff}
+  #mapwrap{border-color:#40516a;background:#1b2636}
+  #credit{background:#192230cc;color:#d5e4f5}
+}
+@media (max-width:700px){main{margin:0;border:0;border-radius:0}#mapwrap{height:62vh}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>Maps</h1>
+  <span class="subtitle">Look up a place</span>
+  <span id="note">Online</span>
+</header>
+<nav>
+  <input id="q" maxlength="120" placeholder="Place or address" aria-label="Place or address">
+  <button id="find" type="button">Search</button>
+  <button id="zin" type="button" aria-label="Zoom in">+</button>
+  <button id="zout" type="button" aria-label="Zoom out">−</button>
+</nav>
+<div id="mapwrap">
+  <div id="map" aria-label="Map"></div>
+  <div id="cross" aria-hidden="true"></div>
+  <div id="credit">© OpenStreetMap contributors · Search by Photon</div>
+</div>
+<ul id="hits" hidden></ul>
+<footer id="status">Drag to move. Scroll or use + and − to zoom. Search stays on this device except the place you type.</footer>
+</main>
+<script>
+'use strict';
+const TILE = 'https://tile.openstreetmap.org/';
+const SEARCH = 'https://photon.komoot.io/api/?limit=6&q=';
+const $ = id => document.getElementById(id);
+const map = $('map'), wrap = $('mapwrap'), hits = $('hits');
+let lat = 20, lon = 0, zoom = 2, drag = null, pending = 0;
+
+function note(s){ $('note').textContent = s; }
+function status(s){ $('status').textContent = s; }
+function clamp(n, a, b){ return Math.max(a, Math.min(b, n)); }
+function save(){
+  try { localStorage.setItem('view', JSON.stringify({lat, lon, zoom})); }
+  catch (e) { note('Settings full'); }
+}
+function load(){
+  try {
+    const v = JSON.parse(localStorage.getItem('view') || 'null');
+    if (v && Number.isFinite(v.lat) && Number.isFinite(v.lon) && Number.isFinite(v.zoom)) {
+      lat = clamp(v.lat, -85, 85); lon = ((v.lon + 180) % 360 + 360) % 360 - 180; zoom = clamp(v.zoom|0, 1, 18);
+    }
+  } catch (e) {}
+}
+function project(lat, lon, z){
+  const s = 256 * 2**z;
+  const x = (lon + 180) / 360 * s;
+  const y = (1 - Math.log(Math.tan(lat * Math.PI/180) + 1 / Math.cos(lat * Math.PI/180)) / Math.PI) / 2 * s;
+  return [x, y];
+}
+function unproject(x, y, z){
+  const s = 256 * 2**z;
+  lon = x / s * 360 - 180;
+  const n = Math.PI - 2 * Math.PI * y / s;
+  lat = 180 / Math.PI * Math.atan(Math.sinh(n));
+  lat = clamp(lat, -85, 85);
+  lon = ((lon + 180) % 360 + 360) % 360 - 180;
+}
+function draw(){
+  const w = wrap.clientWidth, h = wrap.clientHeight;
+  const [cx, cy] = project(lat, lon, zoom);
+  const n = 2**zoom;
+  map.replaceChildren();
+  const x0 = Math.floor((cx - w/2) / 256) - 1;
+  const y0 = Math.floor((cy - h/2) / 256) - 1;
+  const x1 = Math.floor((cx + w/2) / 256) + 1;
+  const y1 = Math.floor((cy + h/2) / 256) + 1;
+  pending = 0;
+  for (let ty = y0; ty <= y1; ty++) {
+    if (ty < 0 || ty >= n) continue;
+    for (let tx = x0; tx <= x1; tx++) {
+      const wx = ((tx % n) + n) % n;
+      const img = document.createElement('img');
+      img.alt = '';
+      img.src = TILE + zoom + '/' + wx + '/' + ty + '.png';
+      img.style.left = (tx * 256 - cx + w/2) + 'px';
+      img.style.top = (ty * 256 - cy + h/2) + 'px';
+      pending++;
+      img.onload = img.onerror = () => { pending--; if (!pending) note('Online'); };
+      map.appendChild(img);
+    }
+  }
+  status(lat.toFixed(4) + ', ' + lon.toFixed(4) + ' · zoom ' + zoom);
+}
+function setZoom(z, ax, ay){
+  z = clamp(z, 1, 18);
+  if (z === zoom) return;
+  const w = wrap.clientWidth, h = wrap.clientHeight;
+  const [cx, cy] = project(lat, lon, zoom);
+  const px = cx - w/2 + (ax ?? w/2);
+  const py = cy - h/2 + (ay ?? h/2);
+  const scale = 2**(z - zoom);
+  zoom = z;
+  unproject(px * scale - (ax ?? w/2) + w/2, py * scale - (ay ?? h/2) + h/2, zoom);
+  save(); draw();
+}
+function placeName(p){
+  return [p.name, p.city, p.state, p.country].filter(Boolean).filter((v,i,a) => a.indexOf(v) === i).join(', ');
+}
+async function search(){
+  const q = $('q').value.trim();
+  hits.replaceChildren(); hits.hidden = true;
+  if (!q) return;
+  note('Searching');
+  try {
+    const r = await fetch(SEARCH + encodeURIComponent(q));
+    if (!r.ok) throw new Error('search');
+    const data = await r.json();
+    const feats = Array.isArray(data.features) ? data.features.slice(0, 6) : [];
+    if (!feats.length) { status('No place found.'); note('Online'); return; }
+    for (const f of feats) {
+      const c = f.geometry && f.geometry.coordinates;
+      if (!c || c.length < 2) continue;
+      const li = document.createElement('li');
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = placeName(f.properties || {});
+      b.onclick = () => {
+        lon = +c[0]; lat = +c[1]; zoom = Math.max(zoom, 12);
+        hits.hidden = true; save(); draw();
+      };
+      li.appendChild(b); hits.appendChild(li);
+    }
+    hits.hidden = hits.childElementCount === 0;
+    note('Online');
+  } catch (e) {
+    note('Search failed');
+    status('The place search did not answer.');
+  }
+}
+
+load();
+$('find').onclick = search;
+$('q').onkeydown = e => { if (e.key === 'Enter') search(); };
+$('zin').onclick = () => setZoom(zoom + 1);
+$('zout').onclick = () => setZoom(zoom - 1);
+wrap.onpointerdown = e => { drag = [e.clientX, e.clientY, lat, lon]; wrap.setPointerCapture(e.pointerId); };
+wrap.onpointermove = e => {
+  if (!drag) return;
+  const [cx, cy] = project(drag[2], drag[3], zoom);
+  unproject(cx - (e.clientX - drag[0]), cy - (e.clientY - drag[1]), zoom);
+  draw();
+};
+wrap.onpointerup = wrap.onpointercancel = () => { if (drag) { drag = null; save(); } };
+wrap.onwheel = e => { e.preventDefault(); setZoom(zoom + (e.deltaY < 0 ? 1 : -1), e.offsetX, e.offsetY); };
+window.onresize = draw;
+draw();
+</script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+{
+  "name": "Maps",
+  "kind": "online",
+  "servers": [
+    "https://tile.openstreetmap.org",
+    "https://photon.komoot.io"
+  ],
+  "start": "index.html",
+  "sizes": ["wide", "large", "tab"]
+}

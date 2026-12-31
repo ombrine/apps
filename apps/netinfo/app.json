@@ -1,0 +1,18 @@
+{
+  "name": "NetInfo",
+  "release": 1,
+  "category": "productivity",
+  "publisher": "Ombrine",
+  "description": "Look up DNS, domains and IP addresses",
+  "kind": "online",
+  "servers": [
+    "https://cloudflare-dns.com",
+    "https://rdap.verisign.com",
+    "https://rdap.publicinterestregistry.org",
+    "https://rdap.arin.net",
+    "https://rdap.db.ripe.net",
+    "https://rdap.apnic.net",
+    "https://rdap.lacnic.net",
+    "https://rdap.afrinic.net"
+  ]
+}

@@ -1,0 +1,625 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rates</title>
+<!-- Original by Grok 4.7 for Ombrine. Apache-2.0. -->
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{--ink:#172a38;--muted:#526478;--paper:#fff;--line:#dce4e9;--soft:#f4f7f9;--accent:#a1410b;--tint:#fff0dd;--plot:#d45a19}
+body{margin:0;color:var(--ink);background:#edf2f6;font:14px system-ui,Arial,sans-serif}
+main{max-width:760px;margin:5vh auto;background:var(--paper);border-radius:20px;padding:26px;box-shadow:0 6px 26px #1c34450d}
+header,.pair,.heading,.ranges,.ends,footer,.quote{display:flex;align-items:center;gap:10px}
+header{margin-bottom:24px}
+h1,h2,p{margin:0}
+h1{font-size:22px}
+h2{font-size:16px}
+#mark{background:#ffbb70;color:#512303;border-radius:10px;font:bold 24px/36px Arial;text-align:center;width:36px}
+button,input,select{font:inherit;color:inherit;background:var(--paper);border:1px solid var(--line);border-radius:9px;min-width:0;height:38px;padding:0 10px}
+select,button{cursor:pointer}
+button{font-weight:600}
+button:hover,button[aria-pressed=true],#swap{background:var(--tint);color:var(--accent);border-color:transparent}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--plot);outline-offset:1px}
+#refresh,.ranges{margin-left:auto}
+#refresh{font-size:13px;height:34px}
+#note,#status,footer,.ends,#summary,label{color:var(--muted);font-size:13px}
+.pair{gap:12px;align-items:flex-end}
+.side{flex:1;min-width:0}
+label{display:block;font-weight:600}
+select,input,output{display:block;width:100%;margin-top:7px;color:var(--ink)}
+select{font-size:14px;font-weight:500}
+input,output{height:64px;font-size:30px;font-weight:600;font-variant-numeric:tabular-nums;padding:0 12px}
+output{background:var(--tint);color:var(--accent);border-radius:10px;line-height:64px;overflow:auto;white-space:nowrap}
+#swap{width:42px;padding:0;font-size:23px;margin-bottom:12px}
+.quote{margin:14px 0 28px;justify-content:space-between}
+#status{font-weight:600}
+#note{white-space:nowrap}
+section{border-top:1px solid var(--line);padding-top:18px}
+.ranges{gap:3px;background:var(--soft);border-radius:10px;padding:3px}
+.ranges button{height:30px;font-size:12px;background:transparent;border:0;color:var(--muted)}
+.ranges button[aria-pressed=true]{background:var(--paper);color:var(--accent);box-shadow:0 1px 5px #172a381c}
+#summary{margin-top:8px;min-height:20px}
+canvas{display:block;width:100%;height:172px;margin:6px 0}
+.ends,footer{justify-content:space-between;font-size:12px}
+footer{border-top:1px solid var(--line);margin-top:20px;padding-top:14px;flex-wrap:wrap}
+@media(prefers-color-scheme:dark){
+ :root{color-scheme:dark;--paper:#182532;--ink:#f2f6fa;--muted:#b3c3cf;--line:#364757;--soft:#0f1b26;--accent:#ffc58c;--tint:#46301f;--plot:#ffa85a}
+ body{background:#0f1922}
+}
+@media(max-width:780px),(max-height:360px){
+ body{background:var(--paper)}
+ main{margin:0 auto;border-radius:0;padding:16px;box-shadow:none}
+}
+@media(max-width:520px),(max-height:360px){
+ main{padding:12px}
+ header{gap:8px;margin-bottom:12px}
+ h1{font-size:18px}
+ #mark{font-size:19px;width:28px;line-height:28px;border-radius:7px}
+ #refresh{font-size:12px;height:30px}
+ .pair{gap:6px}
+ select,input,output{margin-top:4px;padding:0 6px}
+ input,output{font-size:20px;height:44px;line-height:44px;border-radius:7px}
+ #swap{margin-bottom:4px;font-size:19px;width:32px;height:36px}
+ .quote{margin:10px 0 14px;flex-wrap:wrap;gap:4px}
+ #status,#note,label{font-size:12px}
+ h2{font-size:14px}
+ .ranges button{padding:0 6px}
+ canvas{height:120px}
+}
+@media(max-height:360px){
+ section,footer{display:none}
+}
+@media(min-width:521px) and (max-height:360px){
+ main{padding:18px}
+ input,output{height:56px;font-size:26px;line-height:56px}
+ #swap{margin-bottom:10px}
+ #status,#note{font-size:14px}
+}
+nav{display:flex;gap:4px;padding:4px;border-radius:12px;background:var(--soft);margin-bottom:20px}
+nav button{flex:1;background:transparent;border:0;color:var(--muted)}
+nav button[aria-pressed=true]{background:var(--paper);box-shadow:0 1px 5px #172a381c}
+.heading{flex-wrap:wrap}
+#watch{flex:1;max-width:230px;margin:0 0 0 auto}
+#source,#boardStatus{font-size:13px;color:var(--muted);margin:10px 0}
+#rows{font-variant-numeric:tabular-nums}
+.asset{display:flex;align-items:center;gap:12px;padding:14px 0;border-top:1px solid var(--line)}
+.asset strong{display:block;font-size:16px}
+.asset small{display:block;color:var(--muted);font-size:12px;margin-top:3px}
+.symbol{width:24%;overflow-wrap:anywhere}
+.price{flex:1;text-align:right}
+.asset canvas{width:21%;height:44px;margin:0}
+.change{width:86px;text-align:right;font-size:14px;font-weight:600}
+.up{color:#087652}
+.down{color:#b53732}
+.remove{padding:0;width:30px;height:30px;border-radius:50%;font-size:19px;color:var(--muted)}
+@media(prefers-color-scheme:dark){.up{color:#57dca9}.down{color:#ff9793}}
+@media(max-width:520px),(max-height:360px){
+ nav{margin-bottom:10px}
+ nav button{font-size:12px;padding:0 3px;height:29px}
+ .asset{gap:5px;padding:10px 0}
+ .asset canvas{display:none}
+ .asset small{font-size:10px}
+ .asset strong,.change{font-size:12px}
+ .change{width:56px}
+ #watch{font-size:12px;max-width:132px;height:30px}
+ #source,#boardStatus{font-size:11px;margin:6px 0}
+ .remove{height:22px;width:22px;font-size:15px}
+}
+@media(max-height:360px){
+ main{padding:8px 10px}
+ header{margin-bottom:5px}
+ nav{margin-bottom:6px}
+ .quote{margin:6px 0}
+ .asset{padding:5px 0}
+ .asset canvas{height:32px}
+}
+</style>
+</head>
+<body>
+<main>
+<header><span id="mark" aria-hidden="true">⇄</span><h1>Rates</h1><button id="refresh">Refresh</button></header>
+<nav aria-label="Rates views">
+ <button data-view="currency" aria-pressed="true">Currency</button>
+ <button data-view="markets" aria-pressed="false">Markets</button>
+ <button data-view="crypto" aria-pressed="false">Crypto</button>
+</nav>
+<div id="board" hidden>
+ <div class="heading"><h2 id="boardTitle"></h2><select id="watch" aria-label="Add a stock"></select></div>
+ <p id="source"></p>
+ <p id="boardStatus" role="status"></p>
+ <div id="rows"></div>
+</div>
+<div id="currency">
+<div class="pair">
+ <div class="side"><label for="from">From</label><select id="from" disabled></select><input id="amount" aria-label="Amount to convert" inputmode="decimal" maxlength="16" value="1"></div>
+ <button id="swap" aria-label="Swap currencies" title="Swap currencies" disabled>⇄</button>
+ <div class="side"><label for="to">To</label><select id="to" disabled></select><output id="result" aria-label="Converted amount" aria-live="polite">—</output></div>
+</div>
+<div class="quote" role="status"><span id="status">Loading currencies…</span><span id="note"></span></div>
+<section aria-label="Exchange rate history">
+ <div class="heading"><h2 id="pair">History</h2>
+  <div id="period" class="ranges" role="group" aria-label="History period">
+   <button aria-pressed="false" data-days="1">1D</button>
+   <button aria-pressed="false" data-days="7">1W</button>
+   <button aria-pressed="true" data-days="30">1M</button>
+   <button aria-pressed="false" data-days="365">1Y</button>
+  </div>
+ </div>
+ <p id="summary" aria-live="polite"></p>
+ <canvas id="chart" width="1400" height="344" hidden aria-label="Daily exchange rate"></canvas>
+ <div class="ends"><span id="first"></span><span id="last"></span></div>
+</section>
+<footer><span>Daily reference rates from Frankfurter</span><span>Amounts stay on this device.</span></footer>
+</div>
+</main>
+<script>
+'use strict';
+const API = 'https://api.frankfurter.dev/v1/';
+const $ = id => document.getElementById(id);
+const from = $('from'), to = $('to'), amount = $('amount'), chart = $('chart');
+const ranges = document.querySelectorAll('[data-days]');
+let generation = 0, series = 0, quote = null, days = 30;
+let names = null, compact = false, points = [];
+const validRate = v => Number.isFinite(v) && v > 0;
+const validDate = s => typeof s === 'string' && /^\d{4}-\d\d-\d\d$/.test(s) &&
+  Number.isFinite(Date.parse(s)) && new Date(s).toISOString().slice(0,10) === s;
+
+function format(n) {
+  if (n !== 0 && Math.abs(n) < 0.0001) return n.toPrecision(4);
+  return n.toLocaleString(undefined, {maximumFractionDigits: 6});
+}
+
+async function request(path) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 12000);
+  try {
+    const response = await fetch(API + path, {signal: controller.signal, credentials: 'omit'});
+    if (!response.ok) throw Error('Service unavailable');
+    return await response.json();
+  } finally { clearTimeout(timer); }
+}
+
+function save() {
+  // Amounts stay in this document. Only restore the selected currencies.
+  try { localStorage.setItem('pair', JSON.stringify({from:from.value, to:to.value})); }
+  catch (_) { /* Private or read-only storage does not prevent conversion. */ }
+}
+
+function recalculate() {
+  const raw = amount.value.trim().replace(',', '.');
+  const valid = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(raw);
+  amount.setAttribute('aria-invalid', String(!valid));
+  const result = $('result');
+  result.title = '';
+  result.textContent = '—';
+  if (!quote) return;
+  const value = Number(raw) * quote.rate;
+  if (!valid || !Number.isFinite(value)) {
+    $('status').textContent = 'Enter a number';
+    return;
+  }
+  $('status').textContent = '1 ' + quote.base + ' = ' + format(quote.rate) + ' ' + quote.target;
+  result.textContent = format(value);
+  result.style.fontSize = '';
+  if (result.scrollWidth > result.clientWidth) result.style.fontSize = '14px';
+  result.title = result.textContent + ' ' + quote.target;
+}
+
+function clearChart(message) {
+  points = [];
+  chart.hidden = true;
+  $('summary').textContent = message;
+  $('first').textContent = $('last').textContent = '';
+}
+
+function draw() {
+  if (!points.length) return;
+  const g = chart.getContext('2d'), w = chart.width, h = chart.height;
+  const values = points.map(p => p.v);
+  const low = Math.min(...values), high = Math.max(...values);
+  const first = points[0], last = points[points.length - 1];
+  const change = (last.v / first.v - 1) * 100;
+  $('summary').textContent = (change > 0 ? '+' : '') + change.toFixed(2) +
+    '%   ·   Low ' + format(low) + '   ·   High ' + format(high);
+  $('first').textContent = first.date;
+  $('last').textContent = last.date;
+  chart.hidden = false;
+  const style = getComputedStyle(document.body);
+  const color = style.getPropertyValue('--plot').trim() || '#d45a19';
+  g.clearRect(0,0,w,h);
+  g.strokeStyle = style.getPropertyValue('--line').trim() || '#dce4e9';
+  g.lineWidth = 2;
+  for (const y of [20,h/2,h-20]) {
+    g.beginPath(); g.moveTo(0,y); g.lineTo(w,y); g.stroke();
+  }
+  g.beginPath();
+  let endY;
+  for (const p of points) {
+    const x = 10 + (p.time-first.time) / (last.time-first.time) * (w-20);
+    endY = high === low ? h/2 : 20 + (high-p.v) / (high-low) * (h-40);
+    if (p === first) g.moveTo(x,endY); else g.lineTo(x,endY);
+  }
+  g.strokeStyle = color;
+  g.lineWidth = 5;
+  g.lineJoin = 'round';
+  g.stroke();
+  g.lineTo(w-10,h); g.lineTo(10,h); g.closePath();
+  const wash = g.createLinearGradient(0,0,0,h);
+  wash.addColorStop(0,color); wash.addColorStop(1,'transparent');
+  g.fillStyle = wash; g.globalAlpha = 0.18; g.fill(); g.globalAlpha = 1;
+  g.fillStyle = color; g.beginPath(); g.arc(w-10,endY,9,0,Math.PI*2); g.fill();
+}
+
+// Anchor periods to the latest observation. Clamp month ends and leap days.
+function periodStart(date) {
+  const d = new Date(date);
+  if (days <= 7) d.setUTCDate(d.getUTCDate()-days);
+  else {
+    const day = d.getUTCDate();
+    d.setUTCMonth(d.getUTCMonth()-(days===30 ? 1 : 12), 1);
+    const last = new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,0));
+    d.setUTCDate(Math.min(day,last.getUTCDate()));
+  }
+  return d.toISOString().slice(0,10);
+}
+
+async function historyFor(q) {
+  const id = ++series;
+  if (!q || !q.date || window.innerHeight <= 360) return;
+  clearChart('Loading history…');
+  const start = days===1 ? new Date(Date.parse(q.date)-14*86400000).toISOString().slice(0,10) : periodStart(q.date);
+  try {
+    const data = await request(start + '..' + q.date + '?base=' + q.base + '&symbols=' + q.target);
+    if (id !== series || q !== quote) return;
+    if (data.base !== q.base) throw Error('Unexpected base');
+    points = Object.keys(data.rates).sort()
+      .filter(d => validDate(d) && d >= start && d <= q.date)
+      .map(d => ({date:d, time:Date.parse(d), v:data.rates[d]?.[q.target]}))
+      .filter(p => validRate(p.v));
+    if (days===1) points = points.slice(-2);
+    if (points.length < 2) throw Error('Missing history');
+    draw();
+  } catch (_) {
+    if (id === series && q === quote) clearChart('History unavailable. Select a period to retry.');
+  }
+}
+
+async function convert() {
+  const id = ++generation;
+  const base = from.value, target = to.value;
+  quote = null;
+  save();
+  $('pair').textContent = base + ' / ' + target;
+  $('note').textContent = '';
+  $('status').textContent = 'Loading rate…';
+  recalculate();
+  clearChart('');
+  if (base === target) {
+    quote = {base, target, rate:1};
+    recalculate();
+    clearChart('Choose two different currencies to compare rates.');
+    return;
+  }
+  try {
+    const data = await request('latest?base=' + base + '&symbols=' + target);
+    if (id !== generation) return;
+    const rate = data.rates?.[target];
+    if (data.base !== base || !validDate(data.date) || !validRate(rate)) throw Error('Invalid rate');
+    quote = {base, target, rate, date:data.date};
+    $('note').textContent = quote.date;
+    recalculate();
+    historyFor(quote);
+  } catch (_) {
+    if (id === generation) $('status').textContent = 'Rate unavailable. Try Refresh.';
+  }
+}
+
+function labelOptions() {
+  compact = window.innerWidth <= 520;
+  for (const select of [from,to]) {
+    for (const item of select.options) {
+      item.textContent = compact ? item.value : item.value + ' · ' + names[item.value];
+    }
+  }
+}
+
+async function start() {
+  $('status').textContent = 'Loading currencies…';
+  $('refresh').disabled = true;
+  try {
+    const data = await request('currencies');
+    const codes = Object.keys(data).filter(c => /^[A-Z]{3}$/.test(c) && typeof data[c] === 'string').sort();
+    if (codes.length < 2) throw Error('Invalid list');
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem('pair')) || {}; } catch (_) {}
+    for (const select of [from,to]) {
+      select.replaceChildren();
+      for (const code of codes) {
+        const option = document.createElement('option');
+        option.value = code;
+        option.textContent = code;
+        select.appendChild(option);
+      }
+      const preferred = saved[select.id];
+      select.value = codes.includes(preferred) ? preferred :
+        (select === from ? (codes.includes('EUR') ? 'EUR' : codes[0]) :
+                           (codes.includes('USD') ? 'USD' : codes[1]));
+      select.disabled = false;
+    }
+    names = data;
+    labelOptions();
+    $('swap').disabled = false;
+    convert();
+  } catch (_) {
+    $('status').textContent = 'Currencies unavailable. Try Refresh.';
+  } finally { $('refresh').disabled = false; }
+}
+
+let shortView = window.innerHeight <= 360;
+window.onresize = () => {
+  if (names && compact !== (window.innerWidth <= 520)) labelOptions();
+  if (shortView !== (window.innerHeight <= 360)) {
+    shortView = window.innerHeight <= 360;
+    if (!shortView && !points.length) historyFor(quote);
+  }
+};
+// Fixed provider identifiers keep settings and requests limited to supported assets.
+const stocks = {
+  AAPL:'Apple', ACN:'Accenture', ADBE:'Adobe', CRM:'Salesforce', DELL:'Dell',
+  GOOG:'Alphabet', INTU:'Intuit', LRCX:'Lam Research', META:'Meta', MSFT:'Microsoft',
+  NFLX:'Netflix', NVDA:'Nvidia', ORCL:'Oracle', QCOM:'Qualcomm', RMD:'ResMed',
+  SAP:'SAP', TSLA:'Tesla', TSM:'TSMC', UBER:'Uber'
+};
+const coins = {
+  bitcoin:['BTC','Bitcoin'], ethereum:['ETH','Ethereum'], solana:['SOL','Solana'],
+  ripple:['XRP','XRP'], cardano:['ADA','Cardano'], dogecoin:['DOGE','Dogecoin']
+};
+const stockURL = 'https://pubmarks.github.io/datasets/stocks/';
+const coinURL = 'https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&ids=' +
+  Object.keys(coins).join(',') + '&sparkline=true&price_change_percentage=24h,7d,30d,1y';
+const views = document.querySelectorAll('[data-view]');
+const watch = $('watch');
+let active = 'currency', boardID = 0;
+let symbols = ['AAPL','GOOG','MSFT','NVDA'];
+const stockData = new Map(), coinHistory = new Map();
+let coinList;
+try {
+  const saved = JSON.parse(localStorage.getItem('stocks'));
+  if (Array.isArray(saved)) symbols = [...new Set(saved.filter(s =>
+    typeof s === 'string' && Object.hasOwn(stocks,s)))].slice(0,8);
+} catch (_) {}
+
+function parseStock(csv) {
+  if (csv.length > 1500000 || !csv.startsWith('date,open,high,low,close,volume')) throw Error('Invalid data');
+  const bars = csv.trimEnd().split('\n').slice(-370);
+  const values = [];
+  let date = '';
+  for (const line of bars) {
+    if (line.startsWith('date,')) continue;
+    const fields = line.split(',');
+    const close = Number(fields[4]);
+    if (fields.length !== 6 || !validDate(fields[0]) || fields[0] <= date || !validRate(close)) throw Error('Invalid close');
+    date = fields[0];
+    values.push({date,close});
+  }
+  if (values.length < 2) throw Error('Insufficient data');
+  return values;
+}
+
+function trend(date,price,values) {
+  const change = values.length>=2 ? 100*(price/values[0]-1) : null;
+  return {date,price,values,change};
+}
+
+function stockTrend(bars) {
+  const {date,close} = bars[bars.length-1];
+  const start = periodStart(date);
+  const selected = days===1 ? bars.slice(-2) : bars.filter(b=>b.date>=start);
+  return trend(date,close,selected.map(b=>b.close));
+}
+
+function parseCoin(item,history) {
+  if (!item || !validRate(item.current_price) || !Number.isFinite(Date.parse(item.last_updated))) throw Error('Invalid quote');
+  const end = Date.parse(item.last_updated);
+  const date = new Date(end).toISOString().slice(0,16).replace('T',' ')+' UTC';
+  const samples = item.sparkline_in_7d?.price;
+  let values = [];
+  if (days<=7 && Array.isArray(samples) && samples.length<=200 && samples.every(validRate)) {
+    values = samples.slice(-24*days);
+  } else if (history) {
+    const start = end-days*86400000;
+    values = history.filter(([t])=>t>=start && t<end).map(([,v])=>v);
+  }
+  if (values.length) values.push(item.current_price);
+  const q = trend(date,item.current_price,values);
+  if (days===1 && Number.isFinite(item.price_change_percentage_24h)) q.change=item.price_change_percentage_24h;
+  const period = {1:'24h',7:'7d',30:'30d',365:'1y'}[days];
+  const change = item['price_change_percentage_'+period+'_in_currency'];
+  if (Number.isFinite(change)) q.change=change;
+  return q;
+}
+
+async function yearFor(key) {
+  const data = await quotes('https://api.coingecko.com/api/v3/coins/'+key+'/market_chart?vs_currency=usd&days=365');
+  const prices = data?.prices;
+  if (!Array.isArray(prices) || prices.length<2 || prices.length>370 ||
+      !prices.every((p,i)=>Array.isArray(p) && Number.isFinite(p[0]) && validRate(p[1]) &&
+        (!i || prices[i-1][0]<p[0]))) throw Error('Invalid history');
+  return prices;
+}
+
+async function quotes(url, csv) {
+  const controller = new AbortController();
+  const timer = setTimeout(()=>controller.abort(),15000);
+  try {
+    const r = await fetch(url,{credentials:'omit',signal:controller.signal,redirect:'error'});
+    if (!r.ok) throw Error('Quote unavailable');
+    return csv ? parseStock(await r.text()) : await r.json();
+  } finally { clearTimeout(timer); }
+}
+
+function spark(values) {
+  const c = document.createElement('canvas');
+  c.width=280; c.height=88;
+  c.setAttribute('aria-hidden','true');
+  if (values.length<2) return c;
+  const low=Math.min(...values), high=Math.max(...values);
+  const g=c.getContext('2d');
+  g.beginPath();
+  values.forEach((v,i)=>{
+    const x=4+i*272/(values.length-1), y=high===low ? 44 : 6+76*(high-v)/(high-low);
+    if (i) g.lineTo(x,y); else g.moveTo(x,y);
+  });
+  g.strokeStyle=values[values.length-1]>=values[0] ? '#16946e' : '#dc554d';
+  g.lineJoin='round'; g.lineWidth=4; g.stroke();
+  return c;
+}
+
+function label(tag,text) {
+  const e=document.createElement(tag);
+  e.textContent=text;
+  return e;
+}
+
+function renderRow(row,code,name,q,isStock) {
+  const left=document.createElement('div'), price=document.createElement('div');
+  left.className='symbol'; price.className='price';
+  left.append(label('strong',code),label('small',name));
+  const pct=label('span','—');
+  pct.className='change';
+  if (q) {
+    const formatted=q.price.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:q.price<1?6:2});
+    price.append(label('strong','$'+formatted),label('small',q.date));
+    if (Number.isFinite(q.change)) {
+      pct.textContent=(q.change>0?'+':'')+q.change.toFixed(2)+'%';
+      pct.className+=q.change<0?' down':q.change>0?' up':'';
+    }
+  } else price.textContent=q===null?'Unavailable':'Loading…';
+  row.replaceChildren(left,spark(q?.values||[]),price,pct);
+  if (isStock) {
+    const remove=label('button','×');
+    remove.className='remove';
+    remove.setAttribute('aria-label','Remove '+code);
+    remove.onclick=()=>updateList(symbols.filter(s=>s!==code));
+    row.appendChild(remove);
+  }
+}
+
+function updateList(next) {
+  symbols=next;
+  loadBoard(false);
+  try { localStorage.setItem('stocks',JSON.stringify(symbols)); }
+  catch (_) { $('boardStatus').textContent='Could not save your watchlist.'; }
+}
+watch.onchange=()=>{
+  if (symbols.length<8 && Object.hasOwn(stocks,watch.value) && !symbols.includes(watch.value))
+    updateList([...symbols,watch.value]);
+};
+
+async function loadBoard(refresh) {
+  const id=++boardID;
+  const isStock=active==='markets';
+  $('boardTitle').textContent=isStock?'US stocks':'Crypto · USD';
+  watch.hidden=!isStock;
+  $('source').textContent=isStock ?
+    'Pubmarks · USD closing prices' :
+    'Data provided by CoinGecko'+(days===30?' · 30 days':'');
+  $('boardStatus').textContent='';
+  const keys=isStock ? symbols : Object.keys(coins);
+  if (isStock) {
+    watch.replaceChildren(new Option(keys.length===8?'8 of 8 stocks':'+ Add stock',''));
+    for (const s of Object.keys(stocks)) if (!symbols.includes(s)) watch.appendChild(new Option(s+' · '+stocks[s],s));
+    watch.disabled=keys.length===8;
+    if (!keys.length) $('boardStatus').textContent='Add a stock to start your watchlist.';
+    if (refresh) stockData.clear();
+  }
+  $('rows').replaceChildren();
+  const rows=keys.map(key=>{
+    const row=document.createElement('div');
+    row.className='asset';
+    $('rows').appendChild(row);
+    const [code,name]=isStock?[key,stocks[key]]:coins[key];
+    const render=q=>renderRow(row,code,name,q,isStock);
+    render();
+    return render;
+  });
+  let failures=0;
+  if (isStock) {
+    for (const [i,key] of keys.entries()) {
+      if (id!==boardID) return;
+      try {
+        let q=stockData.get(key);
+        if (!q) q=await quotes(stockURL+key+'/ohlcv.csv',true);
+        if (id!==boardID) return;
+        stockData.set(key,q);
+        rows[i](stockTrend(q));
+      } catch (_) { failures++; rows[i](null); }
+    }
+  } else {
+    if (refresh) { coinList=null; coinHistory.clear(); }
+    let list = coinList;
+    if (!list) {
+      try { list=await quotes(coinURL,false); } catch (_) { list=[]; }
+      if (id!==boardID) return;
+      if (Array.isArray(list) && list.length) coinList=list;
+    }
+    const items = keys.map(key=>Array.isArray(list) && list.find(c=>c?.id===key));
+    items.forEach((item,i)=>{
+      try { rows[i](parseCoin(item,coinHistory.get(keys[i]))); }
+      catch (_) { failures++; rows[i](null); }
+    });
+    if (days>7) {
+      let missing=false;
+      for (const [i,key] of keys.entries()) {
+        if (!items[i] || coinHistory.has(key)) continue;
+        $('boardStatus').textContent='Loading history…';
+        try {
+          const prices=await yearFor(key);
+          if (id!==boardID) return;
+          coinHistory.set(key,prices);
+          rows[i](parseCoin(items[i],prices));
+        } catch (_) {
+          if (id!==boardID) return;
+          missing=true;
+        }
+      }
+      $('boardStatus').textContent=missing?'Some history is unavailable. Try Refresh later.':'';
+    }
+  }
+  if (id===boardID && failures) $('boardStatus').textContent='Some quotes are unavailable. Try Refresh later.';
+}
+
+for (const tab of views) tab.onclick=()=>{
+  const next=tab.getAttribute('data-view');
+  if (active===next) return;
+  active=next;
+  ++boardID;
+  for (const b of views) b.setAttribute('aria-pressed',String(b===tab));
+  $('currency').hidden=active!=='currency';
+  $('board').hidden=active==='currency';
+  $(active==='currency'?'pair':'boardTitle').parentNode.appendChild($('period'));
+  if (active!=='currency') loadBoard(false);
+  else historyFor(quote);
+};
+$('refresh').onclick=()=>active==='currency' ? (names ? convert() : start()) : loadBoard(true);
+
+$('swap').onclick = () => {
+  const previous = from.value;
+  from.value = to.value;
+  to.value = previous;
+  convert();
+};
+amount.oninput = recalculate;
+from.onchange = to.onchange = convert;
+for (const button of ranges) button.onclick = () => {
+  days = Number(button.getAttribute('data-days'));
+  for (const b of ranges) b.setAttribute('aria-pressed', String(b === button));
+  if (active==='currency') historyFor(quote);
+  else loadBoard(false);
+};
+start();
+</script>
+</body>
+</html>

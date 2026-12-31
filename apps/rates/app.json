@@ -1,0 +1,13 @@
+{
+  "name": "Rates",
+  "release": 3,
+  "category": "productivity",
+  "publisher": "Ombrine",
+  "description": "Convert currencies, follow US stocks and check crypto prices",
+  "kind": "online",
+  "servers": [
+    "https://api.frankfurter.dev",
+    "https://pubmarks.github.io",
+    "https://api.coingecko.com"
+  ]
+}

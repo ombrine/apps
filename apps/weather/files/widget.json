@@ -1,0 +1,13 @@
+{
+  "name": "Weather",
+  "version": "1.0.0",
+  "kind": "online",
+  "servers": [
+    "https://geocoding-api.open-meteo.com",
+    "https://api.open-meteo.com"
+  ],
+  "start": "index.html",
+  "sizes": ["small", "wide", "tab"],
+  "license": "Apache-2.0",
+  "category": "productivity"
+}

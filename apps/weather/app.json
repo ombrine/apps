@@ -1,0 +1,9 @@
+{
+  "name": "Weather",
+  "release": 1,
+  "category": "productivity",
+  "publisher": "Ombrine",
+  "description": "Check the next 12 hours of precipitation and a seven-day forecast",
+  "kind": "online",
+  "servers": ["https://geocoding-api.open-meteo.com", "https://api.open-meteo.com"]
+}

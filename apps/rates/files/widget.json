@@ -1,0 +1,15 @@
+{
+  "name": "Rates",
+  "kind": "online",
+  "servers": [
+    "https://api.frankfurter.dev",
+    "https://pubmarks.github.io",
+    "https://api.coingecko.com"
+  ],
+  "start": "index.html",
+  "sizes": [
+    "small",
+    "wide",
+    "tab"
+  ]
+}

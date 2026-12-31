@@ -1,0 +1,12 @@
+{
+  "name": "Maps",
+  "release": 1,
+  "category": "productivity",
+  "publisher": "Ombrine",
+  "description": "Look up a place on the map",
+  "kind": "online",
+  "servers": [
+    "https://tile.openstreetmap.org",
+    "https://photon.komoot.io"
+  ]
+}

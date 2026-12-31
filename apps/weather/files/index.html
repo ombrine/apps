@@ -1,0 +1,62 @@
+<!-- Written by Grok (AI coding agent) for Ombrine. Apache-2.0. -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Weather</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app">
+    <header class="top">
+      <h1><img src="weather.png" width="32" height="32" alt=""> <span id="app-title">Weather</span></h1>
+      <div class="units" role="group" aria-labelledby="units-label">
+        <span id="units-label" class="sr-only">Temperature units</span>
+        <button type="button" id="unit-c" class="unit" aria-pressed="true">°C</button>
+        <button type="button" id="unit-f" class="unit" aria-pressed="false">°F</button>
+      </div>
+    </header>
+
+    <div class="search">
+      <label for="city-input" id="city-label">City</label>
+      <div class="search-row">
+        <input id="city-input" type="text" maxlength="400" autocomplete="off" spellcheck="false" placeholder="Type a city name">
+        <button type="button" id="look-up">Look up</button>
+        <button type="button" id="refresh" hidden>Refresh</button>
+      </div>
+    </div>
+
+    <p id="status" class="status" role="status" aria-live="polite"></p>
+    <p id="error" class="error" role="alert" hidden></p>
+
+    <div id="matches" class="matches" hidden>
+      <p id="pick-label" class="pick-label">Pick a match</p>
+      <div id="match-list" class="match-list"></div>
+    </div>
+
+    <section id="forecast" class="forecast" hidden>
+      <p id="place-name" class="place-name"></p>
+      <p id="verdict" class="verdict"></p>
+      <p id="now-line" class="now-line"></p>
+      <p id="rain-now" class="rain-now" hidden></p>
+
+      <div class="chart-block">
+        <p id="chart-caption" class="chart-caption">Next 12 hours</p>
+        <canvas id="chart" width="480" height="148" role="img" aria-label="Hourly chance of rain for the next 12 hours"></canvas>
+        <p id="chance-line" class="chance-line"></p>
+      </div>
+
+      <div class="days-block">
+        <p id="days-caption" class="days-caption">Seven-day forecast</p>
+        <ol id="day-list" class="day-list"></ol>
+      </div>
+    </section>
+
+    <p id="credit" class="credit">Weather by Open-Meteo · Cities by GeoNames</p>
+  </div>
+  <script src="strings.js"></script>
+  <script src="logic.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

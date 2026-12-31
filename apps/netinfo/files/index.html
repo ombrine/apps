@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NetInfo</title>
+<!-- Written by Grok 4.7 (AI coding agent) for Ombrine. Apache-2.0. -->
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+body{margin:0;background:#eff3f9;color:#19263c;font:14px system-ui,Arial,sans-serif}
+main{max-width:860px;margin:12px auto;padding:14px;background:#fff;border:1px solid #dfe6f0;border-radius:18px;box-shadow:0 5px 20px #243f6410}
+header{display:flex;align-items:center;gap:10px;padding:0 0 11px;border-bottom:1px solid #e6ebf2}
+header h1{margin:0;font-size:19px}
+header .subtitle{color:#52637b}
+#note{margin-left:auto;font-size:12px;font-weight:bold;color:#24543a;background:#def3e6;padding:0 10px;line-height:26px;border-radius:15px}
+nav{display:flex;flex-wrap:wrap;gap:6px;padding:9px 0}
+button,input,select{font:14px system-ui,Arial,sans-serif;border:1px solid #d7dfea;border-radius:8px;color:#25344a;background:#fff;padding:6px 10px}
+button{cursor:pointer;font-weight:500}
+button:hover,button:active{background:#def3e6;border-color:#24543a}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #24543a;outline-offset:1px}
+#q{flex:1;min-width:180px}
+#out{white-space:pre-wrap;overflow-wrap:anywhere;padding:10px;border:1px solid #d7dfea;border-radius:10px;min-height:220px;background:#f8fafc;font:13px ui-monospace,Menlo,Consolas,monospace}
+footer{color:#586b83;padding:8px 3px 2px}
+@media (prefers-color-scheme:dark){
+  :root{color-scheme:dark}
+  body{background:#101620;color:#e5edf7}
+  main{background:#192230;border-color:#344256;box-shadow:none}
+  header .subtitle,footer{color:#b4c5db}
+  button,input,select{background:#263449;border-color:#40516a;color:#eef4fc}
+  button:hover,button:active{background:#374c68;border-color:#89baff}
+  button:focus-visible,input:focus-visible,select:focus-visible{outline-color:#90c6ff}
+  #note{background:#1d3a2c;color:#b7f0cc}
+  #out{background:#111b28;border-color:#34465e}
+}
+@media (max-width:700px){main{margin:0;border:0;border-radius:0}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>NetInfo</h1>
+  <span class="subtitle">DNS, domains and addresses</span>
+  <span id="note">Online</span>
+</header>
+<nav>
+  <input id="q" maxlength="253" placeholder="Name, domain or IP address" aria-label="Name, domain or IP address">
+  <select id="kind" aria-label="Lookup">
+    <option value="dns">DNS</option>
+    <option value="whois">Whois</option>
+  </select>
+  <select id="type" aria-label="DNS type">
+    <option>A</option><option>AAAA</option><option>MX</option><option>TXT</option><option>NS</option><option>CNAME</option><option>SOA</option>
+  </select>
+  <button id="go" type="button">Look up</button>
+</nav>
+<pre id="out">Type a name such as example.com, or an address such as 8.8.8.8.</pre>
+<footer>DNS answers come from Cloudflare. Whois uses RDAP for .com, .net, .org and IP addresses. The last query stays in settings.</footer>
+</main>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const DNS = 'https://cloudflare-dns.com/dns-query?name=';
+const RIR = [
+  'https://rdap.arin.net/registry/ip/',
+  'https://rdap.db.ripe.net/ip/',
+  'https://rdap.apnic.net/ip/',
+  'https://rdap.lacnic.net/rdap/ip/',
+  'https://rdap.afrinic.net/rdap/ip/'
+];
+
+function note(s){ $('note').textContent = s; }
+function show(s){ $('out').textContent = s; }
+function save(){
+  try { localStorage.setItem('q', JSON.stringify({q: $('q').value, kind: $('kind').value, type: $('type').value})); }
+  catch (e) { note('Settings full'); }
+}
+function load(){
+  try {
+    const v = JSON.parse(localStorage.getItem('q') || 'null');
+    if (!v) return;
+    if (typeof v.q === 'string') $('q').value = v.q.slice(0, 253);
+    if (v.kind === 'dns' || v.kind === 'whois') $('kind').value = v.kind;
+    if ([...$('type').options].some(o => o.value === v.type)) $('type').value = v.type;
+  } catch (e) {}
+}
+function cleanName(s){
+  s = s.trim().replace(/\.$/, '').toLowerCase();
+  if (!s || s.length > 253 || /[^a-z0-9._-]/.test(s) || s.includes('..')) return '';
+  return s;
+}
+function isIPv4(s){
+  const p = s.split('.');
+  return p.length === 4 && p.every(x => /^\d{1,3}$/.test(x) && +x <= 255);
+}
+function isIPv6(s){
+  return s.includes(':') && /^[0-9a-f:]+$/.test(s) && s.length <= 45;
+}
+function tldOf(name){
+  const p = name.split('.');
+  return p.length >= 2 ? p[p.length - 1] : '';
+}
+function domainURL(name){
+  const tld = tldOf(name);
+  if (tld === 'com' || tld === 'net') return 'https://rdap.verisign.com/' + tld + '/v1/domain/' + encodeURIComponent(name);
+  if (tld === 'org') return 'https://rdap.publicinterestregistry.org/rdap/domain/' + encodeURIComponent(name);
+  return '';
+}
+function vcard(entity){
+  const v = entity && entity.vcardArray && entity.vcardArray[1];
+  if (!Array.isArray(v)) return '';
+  const fn = v.find(x => Array.isArray(x) && x[0] === 'fn');
+  return fn ? String(fn[3] || '') : '';
+}
+function linesFromRDAP(d){
+  const out = [];
+  if (d.ldhName) out.push('Name: ' + d.ldhName);
+  if (d.name) out.push('Name: ' + d.name);
+  if (d.handle) out.push('Handle: ' + d.handle);
+  if (d.startAddress) out.push('Range: ' + d.startAddress + ' – ' + (d.endAddress || ''));
+  if (d.country) out.push('Country: ' + d.country);
+  if (Array.isArray(d.status) && d.status.length) out.push('Status: ' + d.status.join(', '));
+  if (Array.isArray(d.events)) {
+    for (const e of d.events) if (e && e.eventAction) out.push(e.eventAction + ': ' + (e.eventDate || ''));
+  }
+  if (Array.isArray(d.nameservers)) {
+    const ns = d.nameservers.map(n => n.ldhName).filter(Boolean);
+    if (ns.length) out.push('Name servers: ' + ns.join(', '));
+  }
+  if (Array.isArray(d.entities)) {
+    for (const e of d.entities) {
+      const roles = Array.isArray(e.roles) ? e.roles.join(', ') : '';
+      const name = vcard(e);
+      if (roles || name) out.push((roles || 'entity') + ': ' + (name || e.handle || ''));
+    }
+  }
+  return out.join('\n') || 'No registration fields in the answer.';
+}
+async function dnsLookup(name){
+  const type = $('type').value;
+  const r = await fetch(DNS + encodeURIComponent(name) + '&type=' + encodeURIComponent(type), {headers: {Accept: 'application/dns-json'}});
+  if (!r.ok) throw new Error('dns');
+  const data = await r.json();
+  const ans = Array.isArray(data.Answer) ? data.Answer : [];
+  if (!ans.length) return 'No ' + type + ' records for ' + name + ' (status ' + data.Status + ').';
+  return ans.map(a => a.name + '  ' + a.TTL + '  ' + typeName(a.type) + '  ' + a.data).join('\n');
+}
+function typeName(n){
+  return ({1:'A', 28:'AAAA', 15:'MX', 16:'TXT', 2:'NS', 5:'CNAME', 6:'SOA'})[n] || String(n);
+}
+async function fetchRDAP(url){
+  const r = await fetch(url, {redirect: 'follow'});
+  if (!r.ok) throw new Error('rdap');
+  return r.json();
+}
+async function whoisLookup(q){
+  if (isIPv4(q) || isIPv6(q)) {
+    let last = '';
+    for (const base of RIR) {
+      try { return linesFromRDAP(await fetchRDAP(base + encodeURIComponent(q))); }
+      catch (e) { last = e.message; }
+    }
+    throw new Error(last || 'rdap');
+  }
+  const name = cleanName(q);
+  const url = domainURL(name);
+  if (!url) return 'Whois in this app covers .com, .net, .org and IP addresses. DNS still works for other names.';
+  return linesFromRDAP(await fetchRDAP(url));
+}
+async function lookup(){
+  const raw = $('q').value.trim();
+  if (!raw) return;
+  note('Looking up');
+  save();
+  try {
+    let text;
+    if ($('kind').value === 'dns') {
+      const name = isIPv4(raw) || isIPv6(raw) ? raw : cleanName(raw);
+      if (!name) { show('Enter a host name or IP address.'); note('Online'); return; }
+      text = await dnsLookup(name);
+    } else {
+      text = await whoisLookup(raw);
+    }
+    show(text);
+    note('Online');
+  } catch (e) {
+    note('Lookup failed');
+    show('The lookup did not answer.');
+  }
+}
+load();
+$('go').onclick = lookup;
+$('q').onkeydown = e => { if (e.key === 'Enter') lookup(); };
+$('kind').onchange = () => { $('type').hidden = $('kind').value !== 'dns'; };
+$('type').hidden = $('kind').value !== 'dns';
+</script>
+</body>
+</html>
